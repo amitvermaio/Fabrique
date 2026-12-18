@@ -9,7 +9,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 5"] } },
   ],
   webServer: {
-    command: "pnpm dev --hostname 127.0.0.1 --port 3100",
+    command: `pnpm ${process.env.E2E_PRODUCTION ? "start" : "dev"} --hostname 127.0.0.1 --port 3100`,
     url: baseURL,
     timeout: 120000,
     reuseExistingServer: !process.env.CI,

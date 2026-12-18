@@ -1,3 +1,5 @@
+Superseded by: [0003-supabase-commerce.md](0003-supabase-commerce.md)
+
 # 0002 — Fabrique project overview and storefront scaffold
 
 - Date: 2026-12-18

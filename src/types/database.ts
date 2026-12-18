@@ -1,0 +1,1349 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      addresses: {
+        Row: {
+          city: string;
+          country: string;
+          created_at: string;
+          id: string;
+          is_default: boolean;
+          line1: string;
+          line2: string | null;
+          phone: string | null;
+          postal_code: string;
+          recipient: string;
+          region: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          city: string;
+          country: string;
+          created_at?: string;
+          id?: string;
+          is_default?: boolean;
+          line1: string;
+          line2?: string | null;
+          phone?: string | null;
+          postal_code: string;
+          recipient: string;
+          region?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          city?: string;
+          country?: string;
+          created_at?: string;
+          id?: string;
+          is_default?: boolean;
+          line1?: string;
+          line2?: string | null;
+          phone?: string | null;
+          postal_code?: string;
+          recipient?: string;
+          region?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "addresses_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      answers: {
+        Row: {
+          approved: boolean;
+          body: string;
+          created_at: string;
+          id: string;
+          question_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          approved?: boolean;
+          body: string;
+          created_at?: string;
+          id?: string;
+          question_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          approved?: boolean;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          question_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "answers_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "answers_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      audit_logs: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          created_at: string;
+          details: NonNullable<Json>;
+          entity: string;
+          entity_id: string | null;
+          id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          entity: string;
+          entity_id?: string | null;
+          id?: string;
+          updated_at?: string;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          entity?: string;
+          entity_id?: string | null;
+          id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      cart_items: {
+        Row: {
+          cart_id: string;
+          created_at: string;
+          id: string;
+          quantity: number;
+          updated_at: string;
+          variant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cart_id: string;
+          created_at?: string;
+          id?: string;
+          quantity: number;
+          updated_at?: string;
+          variant_id: string;
+        };
+        Update: {
+          cart_id?: string;
+          created_at?: string;
+          id?: string;
+          quantity?: number;
+          updated_at?: string;
+          variant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cart_items_cart_id_fkey";
+            columns: ["cart_id"];
+            isOneToOne: false;
+            referencedRelation: "carts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "cart_items_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      carts: {
+        Row: {
+          created_at: string;
+          id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "carts_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      categories: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          parent_id: string | null;
+          slug: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          parent_id?: string | null;
+          slug: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          parent_id?: string | null;
+          slug?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "categories_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      collection_products: {
+        Row: {
+          collection_id: string;
+          created_at: string;
+          id: string;
+          product_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          collection_id: string;
+          created_at?: string;
+          id?: string;
+          product_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          collection_id?: string;
+          created_at?: string;
+          id?: string;
+          product_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "collection_products_collection_id_fkey";
+            columns: ["collection_id"];
+            isOneToOne: false;
+            referencedRelation: "collections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "collection_products_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      collections: {
+        Row: {
+          created_at: string;
+          description: string;
+          id: string;
+          name: string;
+          slug: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description: string;
+          id?: string;
+          name: string;
+          slug: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          id?: string;
+          name?: string;
+          slug?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      coupons: {
+        Row: {
+          active: boolean;
+          amount_off: number | null;
+          code: string;
+          created_at: string;
+          currency: string;
+          ends_at: string | null;
+          id: string;
+          minimum: number;
+          percent_off: number | null;
+          starts_at: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          amount_off?: number | null;
+          code: string;
+          created_at?: string;
+          currency: string;
+          ends_at?: string | null;
+          id?: string;
+          minimum?: number;
+          percent_off?: number | null;
+          starts_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          amount_off?: number | null;
+          code?: string;
+          created_at?: string;
+          currency?: string;
+          ends_at?: string | null;
+          id?: string;
+          minimum?: number;
+          percent_off?: number | null;
+          starts_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      newsletter_subscribers: {
+        Row: {
+          created_at: string;
+          email: string;
+          id: string;
+          unsubscribed_at: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email: string;
+          id?: string;
+          unsubscribed_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string;
+          id?: string;
+          unsubscribed_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      order_items: {
+        Row: {
+          color: string;
+          created_at: string;
+          currency: string;
+          id: string;
+          order_id: string;
+          price: number;
+          product_name: string;
+          quantity: number;
+          size: string;
+          sku: string;
+          updated_at: string;
+          variant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          color: string;
+          created_at?: string;
+          currency: string;
+          id?: string;
+          order_id: string;
+          price: number;
+          product_name: string;
+          quantity: number;
+          size: string;
+          sku: string;
+          updated_at?: string;
+          variant_id: string;
+        };
+        Update: {
+          color?: string;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          order_id?: string;
+          price?: number;
+          product_name?: string;
+          quantity?: number;
+          size?: string;
+          sku?: string;
+          updated_at?: string;
+          variant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_currency_fkey";
+            columns: ["order_id", "currency"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id", "currency"];
+          },
+          {
+            foreignKeyName: "order_items_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      order_status_history: {
+        Row: {
+          created_at: string;
+          id: string;
+          order_id: string;
+          status: Database["public"]["Enums"]["order_state"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          order_id: string;
+          status: Database["public"]["Enums"]["order_state"];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          order_id?: string;
+          status?: Database["public"]["Enums"]["order_state"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "order_status_history_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      orders: {
+        Row: {
+          coupon_id: string | null;
+          created_at: string;
+          currency: string;
+          discount: number;
+          email: string;
+          id: string;
+          shipping: number;
+          shipping_address: NonNullable<Json>;
+          shipping_method_id: string;
+          status: Database["public"]["Enums"]["order_state"];
+          stock_state: string;
+          subtotal: number;
+          tax: number;
+          total: number | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          coupon_id?: string | null;
+          created_at?: string;
+          currency: string;
+          discount: number;
+          email: string;
+          id?: string;
+          shipping: number;
+          shipping_address: NonNullable<Json>;
+          shipping_method_id: string;
+          status?: Database["public"]["Enums"]["order_state"];
+          stock_state?: string;
+          subtotal: number;
+          tax: number;
+          total?: never;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          coupon_id?: string | null;
+          created_at?: string;
+          currency?: string;
+          discount?: number;
+          email?: string;
+          id?: string;
+          shipping?: number;
+          shipping_address?: NonNullable<Json>;
+          shipping_method_id?: string;
+          status?: Database["public"]["Enums"]["order_state"];
+          stock_state?: string;
+          subtotal?: number;
+          tax?: number;
+          total?: never;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "orders_coupon_id_fkey";
+            columns: ["coupon_id"];
+            isOneToOne: false;
+            referencedRelation: "coupons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "orders_shipping_method_id_fkey";
+            columns: ["shipping_method_id"];
+            isOneToOne: false;
+            referencedRelation: "shipping_methods";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "orders_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payments: {
+        Row: {
+          amount: number;
+          created_at: string;
+          currency: string;
+          id: string;
+          order_id: string;
+          status: string;
+          stripe_payment_intent: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          currency: string;
+          id?: string;
+          order_id: string;
+          status: string;
+          stripe_payment_intent: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          order_id?: string;
+          status?: string;
+          stripe_payment_intent?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payments_order_id_currency_fkey";
+            columns: ["order_id", "currency"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id", "currency"];
+          },
+        ];
+      };
+      product_images: {
+        Row: {
+          alt: string;
+          created_at: string;
+          id: string;
+          position: number;
+          product_id: string;
+          updated_at: string;
+          url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alt: string;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          product_id: string;
+          updated_at?: string;
+          url: string;
+        };
+        Update: {
+          alt?: string;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          product_id?: string;
+          updated_at?: string;
+          url?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_images_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      product_variants: {
+        Row: {
+          color: string;
+          compare_at_price: number | null;
+          created_at: string;
+          currency: string;
+          id: string;
+          price: number;
+          product_id: string;
+          size: string;
+          sku: string;
+          stock: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          color: string;
+          compare_at_price?: number | null;
+          created_at?: string;
+          currency: string;
+          id?: string;
+          price: number;
+          product_id: string;
+          size: string;
+          sku: string;
+          stock?: number;
+          updated_at?: string;
+        };
+        Update: {
+          color?: string;
+          compare_at_price?: number | null;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          price?: number;
+          product_id?: string;
+          size?: string;
+          sku?: string;
+          stock?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      products: {
+        Row: {
+          brand: string;
+          category_id: string;
+          created_at: string;
+          description: string;
+          id: string;
+          name: string;
+          published: boolean;
+          search_document: unknown;
+          slug: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          brand?: string;
+          category_id: string;
+          created_at?: string;
+          description: string;
+          id?: string;
+          name: string;
+          published?: boolean;
+          search_document?: never;
+          slug: string;
+          updated_at?: string;
+        };
+        Update: {
+          brand?: string;
+          category_id?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          name?: string;
+          published?: boolean;
+          search_document?: never;
+          slug?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          avatar_url: string | null;
+          created_at: string;
+          full_name: string | null;
+          id: string;
+          role: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_url?: string | null;
+          created_at?: string;
+          full_name?: string | null;
+          id: string;
+          role?: string;
+          updated_at?: string;
+        };
+        Update: {
+          avatar_url?: string | null;
+          created_at?: string;
+          full_name?: string | null;
+          id?: string;
+          role?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      questions: {
+        Row: {
+          approved: boolean;
+          body: string;
+          created_at: string;
+          id: string;
+          product_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          approved?: boolean;
+          body: string;
+          created_at?: string;
+          id?: string;
+          product_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          approved?: boolean;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          product_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "questions_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "questions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      refunds: {
+        Row: {
+          amount: number;
+          created_at: string;
+          currency: string;
+          id: string;
+          payment_id: string;
+          reason: string | null;
+          status: string;
+          stripe_refund: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          currency: string;
+          id?: string;
+          payment_id: string;
+          reason?: string | null;
+          status: string;
+          stripe_refund: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          payment_id?: string;
+          reason?: string | null;
+          status?: string;
+          stripe_refund?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "refunds_payment_id_currency_fkey";
+            columns: ["payment_id", "currency"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id", "currency"];
+          },
+        ];
+      };
+      returns: {
+        Row: {
+          created_at: string;
+          id: string;
+          order_item_id: string;
+          quantity: number;
+          reason: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          order_item_id: string;
+          quantity: number;
+          reason: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          order_item_id?: string;
+          quantity?: number;
+          reason?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "returns_order_item_id_fkey";
+            columns: ["order_item_id"];
+            isOneToOne: false;
+            referencedRelation: "order_items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      review_helpful_votes: {
+        Row: {
+          created_at: string;
+          id: string;
+          review_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          review_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          review_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "review_helpful_votes_review_id_fkey";
+            columns: ["review_id"];
+            isOneToOne: false;
+            referencedRelation: "reviews";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "review_helpful_votes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reviews: {
+        Row: {
+          approved: boolean;
+          body: string;
+          created_at: string;
+          display_name: string;
+          id: string;
+          product_id: string;
+          rating: number;
+          updated_at: string;
+          user_id: string | null;
+          verified_purchase: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          approved?: boolean;
+          body: string;
+          created_at?: string;
+          display_name: string;
+          id?: string;
+          product_id: string;
+          rating: number;
+          updated_at?: string;
+          user_id?: string | null;
+          verified_purchase?: boolean;
+        };
+        Update: {
+          approved?: boolean;
+          body?: string;
+          created_at?: string;
+          display_name?: string;
+          id?: string;
+          product_id?: string;
+          rating?: number;
+          updated_at?: string;
+          user_id?: string | null;
+          verified_purchase?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reviews_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shipping_methods: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          currency: string;
+          id: string;
+          max_days: number;
+          min_days: number;
+          name: string;
+          price: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          currency: string;
+          id?: string;
+          max_days: number;
+          min_days: number;
+          name: string;
+          price: number;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          max_days?: number;
+          min_days?: number;
+          name?: string;
+          price?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      stock_movements: {
+        Row: {
+          created_at: string;
+          delta: number;
+          id: string;
+          order_id: string | null;
+          reason: string;
+          updated_at: string;
+          variant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          delta: number;
+          id?: string;
+          order_id?: string | null;
+          reason: string;
+          updated_at?: string;
+          variant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          delta?: number;
+          id?: string;
+          order_id?: string | null;
+          reason?: string;
+          updated_at?: string;
+          variant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "stock_movements_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      stripe_events: {
+        Row: {
+          created_at: string;
+          event_type: string;
+          id: string;
+          processed_at: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event_type: string;
+          id: string;
+          processed_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          event_type?: string;
+          id?: string;
+          processed_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      wishlists: {
+        Row: {
+          created_at: string;
+          id: string;
+          product_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          product_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          product_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "wishlists_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "wishlists_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      decrement_stock: { Args: { p_order: string }; Returns: boolean };
+      place_order: {
+        Args: {
+          p_address: Json;
+          p_coupon?: string;
+          p_email: string;
+          p_items: Json;
+          p_shipping_method: string;
+          p_user_id: string;
+        };
+        Returns: string;
+      };
+      restore_stock: { Args: { p_order: string }; Returns: boolean };
+      search_products: {
+        Args: { term: string };
+        Returns: {
+          brand: string;
+          category_id: string;
+          created_at: string;
+          description: string;
+          id: string;
+          name: string;
+          published: boolean;
+          search_document: unknown;
+          slug: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "products";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+    };
+    Enums: {
+      order_state:
+        | "pending"
+        | "paid"
+        | "processing"
+        | "shipped"
+        | "delivered"
+        | "cancelled"
+        | "refunded"
+        | "return_requested";
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<
+  keyof Database,
+  "public"
+>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {
+      order_state: [
+        "pending",
+        "paid",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "refunded",
+        "return_requested",
+      ],
+    },
+  },
+} as const;

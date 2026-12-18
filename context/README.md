@@ -6,3 +6,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | --- | --- | --- | --- |
 | 0001 | [Project overview](0001-project-overview.md) | 2026-12-18 | Records the Next.js starter, planned storefront and admin architecture, and local verification steps. |
 | 0002 | [Storefront scaffold and full overview](0002-storefront-scaffold.md) | 2026-12-18 | Documents the pnpm setup, source tree, storefront shell, design tokens, tests and deployment. |
+| 0003 | [Supabase commerce and auth](0003-supabase-commerce.md) | 2026-12-18 | Describes the hosted schema, 27 tables, policies, transactional RPCs, seed, generated types and account flows. |

@@ -69,13 +69,10 @@ export function Header() {
           <Moon className="dark:hidden" />
           <Sun className="hidden dark:block" />
         </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Account"
-          onClick={() => toast("Account sign-in is coming soon.")}
-        >
-          <UserRound />
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/account" aria-label="Account">
+            <UserRound />
+          </Link>
         </Button>
         <Button
           variant="ghost"
