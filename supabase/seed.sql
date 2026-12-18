@@ -1,0 +1,1 @@
+-- Add demo records after catalog migrations define the schema.

@@ -1,3 +1,5 @@
+Superseded by: [0002-storefront-scaffold.md](0002-storefront-scaffold.md)
+
 # 0001 — Project overview
 
 - Date: 2026-12-18
