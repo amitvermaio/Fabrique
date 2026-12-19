@@ -1,41 +1,75 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: /The Coastal\s*Edit/ }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Featured collections" }),
+  ).toBeVisible({ timeout: 20000 });
 });
 
-test("the campaign opens and returns focus on Escape", async ({ page }) => {
-  const trigger = page.getByRole("button", { name: "Explore the edit" });
+test("shop the campaign and restore focus", async ({ page }) => {
+  const trigger = page.getByRole("button", { name: "Shop the edit" });
   await trigger.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("article").first()).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  await expect(page.locator("main img")).toHaveJSProperty("complete", true);
-  expect(
-    await page
-      .locator("main img")
-      .evaluate((img) => (img as HTMLImageElement).naturalWidth),
-  ).toBeGreaterThan(0);
-  await page.screenshot({
-    path: test.info().outputPath("store.png"),
-    fullPage: true,
-    scale: "css",
-  });
 });
 
-test("navigation fits the viewport and opens the materials story", async ({
+test("shop controls persist across visits", async ({ page }) => {
+  const shelf = page.getByRole("region", { name: "New arrivals" });
+  const card = shelf.getByRole("article").first();
+  const favorite = card.getByRole("button", { name: /wishlist/ });
+  await favorite.click();
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+  await card.getByRole("button", { name: /Quick view/ }).click();
+  await page.getByRole("button", { name: "Add to cart" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Cart, 1 item" }).click();
+  await page.getByRole("button", { name: /Increase/ }).click();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByText("Your cart is empty.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Wishlist", exact: true }).click();
+  await expect(page.getByRole("dialog").getByRole("article")).toHaveCount(1);
+});
+
+test("product photos retry once at a smaller size", async ({ page }) => {
+  await page.route("**/_next/image?*", (route) => {
+    const src = new URL(route.request().url()).searchParams.get("url");
+    if (
+      src?.startsWith("https://images.unsplash.com/") &&
+      !src.includes("w=480")
+    )
+      return route.abort();
+    return route.continue();
+  });
+  await page.reload();
+  const card = page.locator("#arrivals article").first();
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.locator("img")).toHaveAttribute("src", /w%3D480/);
+});
+
+test("navigation, search and newsletter validation", async ({
   page,
   isMobile,
 }) => {
   if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("navigation").getByText("Materials").click();
+  await page.getByRole("navigation").getByText("New arrivals").click();
+  await expect(page).toHaveURL(/#arrivals$/);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("searchbox").fill("trench");
   await expect(
-    page.getByRole("dialog", { name: "Texture and drape" }),
+    page.getByRole("dialog").getByText("Coastal Trench Coat"),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Subscribe" }).click();
+  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -43,13 +77,58 @@ test("navigation fits the viewport and opens the materials story", async ({
   ).toBe(true);
 });
 
-test("theme persists and the empty cart provides feedback", async ({
+test("reduced motion, theme persistence and accessibility", async ({
   page,
+  isMobile,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: "Toggle dark mode" }).click();
-  await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.getByRole("button", { name: /Cart/ }).click();
-  await expect(page.getByText("Your cart is empty.")).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  if (!isMobile) {
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      violations.map((v) => [v.id, v.nodes.slice(0, 2).map((n) => n.target)]),
+    ).toEqual([]);
+  }
+});
+
+test("campaign renders across device sizes", async ({ page, isMobile }) => {
+  await page.evaluate(() => document.fonts.ready);
+  await page
+    .locator("main img")
+    .first()
+    .evaluate((image) => (image as HTMLImageElement).decode());
+  const capable = await page.evaluate(() => {
+    const device = navigator as Navigator & { deviceMemory?: number };
+    return (
+      (device.deviceMemory ?? 8) >= 4 &&
+      navigator.hardwareConcurrency >= 4 &&
+      matchMedia(
+        "(min-width:1024px) and (pointer:fine) and (prefers-reduced-motion:no-preference)",
+      ).matches &&
+      !!document
+        .createElement("canvas")
+        .getContext("webgl2", { failIfMajorPerformanceCaveat: true })
+    );
+  });
+  if (!isMobile && capable) {
+    await expect(page.locator("canvas")).toBeVisible({ timeout: 15000 });
+    await page.mouse.move(200, 200);
+    await expect(page.locator("main img").first()).toHaveCSS(
+      "transform",
+      /matrix/,
+    );
+  } else await expect(page.locator("canvas")).toHaveCount(0);
+  await page.screenshot({
+    path: test.info().outputPath("campaign.png"),
+    scale: "css",
+  });
+  if (!isMobile && capable) {
+    await page.getByRole("button", { name: "Pause animation" }).click();
+    await expect(page.locator("canvas")).toHaveCount(0);
+  }
 });

@@ -4,35 +4,46 @@ import {
   Menu,
   X,
   Search,
+  Heart,
   ShoppingBag,
   UserRound,
   Sun,
   Moon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useState } from "react";
-import { toast } from "sonner";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Story, stories } from "./Story";
+import { useShopping } from "@/store/shopping";
 
+const links = [
+  ["New arrivals", "arrivals"],
+  ["Collections", "collections"],
+  ["Bestsellers", "bestsellers"],
+  ["Our story", "story"],
+];
 export function Header() {
-  const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
+  const { open, quantities, saved } = useShopping();
+  const count = Object.values(quantities).reduce((n, x) => n + x, 0);
+  useEffect(() => {
+    void useShopping.persist.rehydrate();
+  }, []);
   return (
     <header
       id="top"
-      className="flex flex-wrap items-center justify-between gap-y-2 px-gutter py-3 lg:py-5"
+      className="flex flex-wrap items-center justify-between gap-y-2 px-gutter py-3 lg:py-4"
     >
       <Button
         className="order-1 -ml-3 lg:hidden"
         size="icon"
         variant="ghost"
         aria-label="Menu"
-        aria-expanded={open}
+        aria-expanded={menu}
         aria-controls="navigation"
-        onClick={() => setOpen(!open)}
+        onClick={() => setMenu(!menu)}
       >
-        {open ? <X /> : <Menu />}
+        {menu ? <X /> : <Menu />}
       </Button>
       <Link
         href="/"
@@ -43,22 +54,27 @@ export function Header() {
       <nav
         id="navigation"
         aria-label="Main"
-        className={`${open ? "flex" : "hidden"} order-4 w-full justify-around gap-3 lg:order-3 lg:flex lg:w-auto lg:gap-8`}
+        className={`${menu ? "flex" : "hidden"} order-4 w-full flex-col items-start border-t text-sm font-medium lg:order-3 lg:flex lg:w-auto lg:flex-row lg:gap-7 lg:border-0`}
       >
-        {(Object.keys(stories) as (keyof typeof stories)[]).map((name) => (
-          <Story key={name} name={name} />
+        {links.map(([title, id]) => (
+          <a
+            className="flex min-h-11 items-center underline-offset-4 hover:underline"
+            href={"#" + id}
+            key={id}
+            onClick={() => setMenu(false)}
+          >
+            {title}
+          </a>
         ))}
       </nav>
-      <div className="order-3 -mr-2 flex items-center sm:gap-1 lg:order-4 lg:ml-auto">
+      <div className="order-3 -mr-2 flex sm:gap-1 lg:order-4 lg:ml-auto max-[360px]:[&_button]:w-9 max-[360px]:[&_a]:w-9">
         <Button
           variant="ghost"
           size="icon"
           aria-label="Search"
-          className="lg:mr-4 lg:w-44 lg:justify-start lg:rounded-full lg:bg-muted lg:px-4 lg:text-muted-foreground"
-          onClick={() => toast("Search will open with the catalogue.")}
+          onClick={() => open("search")}
         >
           <Search />
-          <span className="hidden lg:inline">Search</span>
         </Button>
         <Button
           variant="ghost"
@@ -77,10 +93,28 @@ export function Header() {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Cart, empty"
-          onClick={() => toast("Your cart is empty.")}
+          aria-label="Wishlist"
+          onClick={() => open("saved")}
+        >
+          <Heart fill={saved.length ? "currentColor" : "none"} />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="relative"
+          aria-label={
+            count
+              ? "Cart, " + count + (count === 1 ? " item" : " items")
+              : "Cart, empty"
+          }
+          onClick={() => open("cart")}
         >
           <ShoppingBag />
+          {count > 0 && (
+            <span className="absolute top-0 right-0 rounded-full bg-foreground px-1.5 text-[11px] text-background">
+              {count}
+            </span>
+          )}
         </Button>
       </div>
     </header>

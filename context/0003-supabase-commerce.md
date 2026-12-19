@@ -1,3 +1,5 @@
+Superseded by: [0004-storefront-home.md](0004-storefront-home.md) for homepage catalog integration
+
 # 0003 — Supabase commerce database and authentication
 
 - Date: 2026-12-18
