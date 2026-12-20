@@ -24,6 +24,7 @@ export const snapshot = basket.extend({
   merged: z.boolean(),
 });
 export const action = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("reorder"), quantities }),
   z.object({ type: z.literal("refresh") }),
   z.object({ type: z.literal("add"), id }),
   z.object({ type: z.literal("increase"), id }),

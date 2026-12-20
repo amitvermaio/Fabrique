@@ -56,6 +56,10 @@ export function editBasket(
     q[id] = (q[id] ?? 0) + count;
   }
   switch (a.type) {
+    case "reorder":
+      for (const [id, quantity] of Object.entries(a.quantities))
+        add(id, quantity);
+      break;
     case "add":
       add(a.id);
       break;

@@ -37,6 +37,7 @@ async function calculate(
     ...new Set([
       ...Object.keys(base.quantities),
       ...Object.keys(base.later),
+      ...(a.type === "reorder" ? Object.keys(a.quantities) : []),
       ...("id" in a && a.type !== "favorite" ? [a.id] : []),
     ]),
   ];

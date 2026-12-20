@@ -9,6 +9,68 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      account_notifications: {
+        Row: {
+          created_at: string;
+          id: string;
+          lease_until: string | null;
+          message: string;
+          order_id: string | null;
+          sent_at: string | null;
+          subscription_id: string | null;
+          topic: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          lease_until?: string | null;
+          message: string;
+          order_id?: string | null;
+          sent_at?: string | null;
+          subscription_id?: string | null;
+          topic: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          lease_until?: string | null;
+          message?: string;
+          order_id?: string | null;
+          sent_at?: string | null;
+          subscription_id?: string | null;
+          topic?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "account_notifications_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "account_notifications_subscription_id_fkey";
+            columns: ["subscription_id"];
+            isOneToOne: false;
+            referencedRelation: "stock_subscriptions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "account_notifications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       addresses: {
         Row: {
           city: string;
@@ -611,6 +673,8 @@ export type Database = {
           subtotal: number;
           tax: number;
           total: number | null;
+          tracking_number: string | null;
+          tracking_url: string | null;
           updated_at: string;
           user_id: string | null;
         };
@@ -630,6 +694,8 @@ export type Database = {
           subtotal: number;
           tax: number;
           total?: never;
+          tracking_number?: string | null;
+          tracking_url?: string | null;
           updated_at?: string;
           user_id?: string | null;
         };
@@ -648,6 +714,8 @@ export type Database = {
           subtotal?: number;
           tax?: number;
           total?: never;
+          tracking_number?: string | null;
+          tracking_url?: string | null;
           updated_at?: string;
           user_id?: string | null;
         };
@@ -859,26 +927,35 @@ export type Database = {
         Row: {
           avatar_url: string | null;
           created_at: string;
+          delivery_alerts: boolean;
           full_name: string | null;
           id: string;
+          return_alerts: boolean;
           role: string;
+          stock_alerts: boolean;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           avatar_url?: string | null;
           created_at?: string;
+          delivery_alerts?: boolean;
           full_name?: string | null;
           id: string;
+          return_alerts?: boolean;
           role?: string;
+          stock_alerts?: boolean;
           updated_at?: string;
         };
         Update: {
           avatar_url?: string | null;
           created_at?: string;
+          delivery_alerts?: boolean;
           full_name?: string | null;
           id?: string;
+          return_alerts?: boolean;
           role?: string;
+          stock_alerts?: boolean;
           updated_at?: string;
         };
         Relationships: [];
@@ -979,8 +1056,10 @@ export type Database = {
           created_at: string;
           id: string;
           order_item_id: string;
+          photo_paths: string[];
           quantity: number;
           reason: string;
+          request_kind: string;
           status: string;
           updated_at: string;
         };
@@ -989,8 +1068,10 @@ export type Database = {
           created_at?: string;
           id?: string;
           order_item_id: string;
+          photo_paths?: string[];
           quantity: number;
           reason: string;
+          request_kind?: string;
           status?: string;
           updated_at?: string;
         };
@@ -998,8 +1079,10 @@ export type Database = {
           created_at?: string;
           id?: string;
           order_item_id?: string;
+          photo_paths?: string[];
           quantity?: number;
           reason?: string;
+          request_kind?: string;
           status?: string;
           updated_at?: string;
         };
@@ -1200,6 +1283,49 @@ export type Database = {
           },
         ];
       };
+      stock_subscriptions: {
+        Row: {
+          available_at: string | null;
+          created_at: string;
+          id: string;
+          updated_at: string;
+          user_id: string;
+          variant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          available_at?: string | null;
+          created_at?: string;
+          id?: string;
+          updated_at?: string;
+          user_id: string;
+          variant_id: string;
+        };
+        Update: {
+          available_at?: string | null;
+          created_at?: string;
+          id?: string;
+          updated_at?: string;
+          user_id?: string;
+          variant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "stock_subscriptions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "stock_subscriptions_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       stripe_events: {
         Row: {
           created_at: string;
@@ -1279,6 +1405,14 @@ export type Database = {
           title: string;
         }[];
       };
+      claim_account_mail: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          body: string;
+          notice_id: string;
+          recipient: string;
+        }[];
+      };
       claim_confirmation: { Args: { oid: string }; Returns: boolean };
       coupon_usage: {
         Args: { buyer: string; contact: string; promo_id: string };
@@ -1288,6 +1422,7 @@ export type Database = {
         }[];
       };
       decrement_stock: { Args: { p_order: string }; Returns: boolean };
+      default_address: { Args: { aid: string }; Returns: undefined };
       place_order: {
         Args: {
           p_address: Json;
@@ -1303,6 +1438,17 @@ export type Database = {
       read_shopping: {
         Args: { merge_token: string; owner_id: string };
         Returns: Json;
+      };
+      request_returns: {
+        Args: {
+          items: Json;
+          kind: string;
+          oid: string;
+          owner_id: string;
+          photos: string[];
+          reason_text: string;
+        };
+        Returns: undefined;
       };
       reserve_checkout: { Args: { payload: Json }; Returns: string };
       restore_stock: { Args: { p_order: string }; Returns: boolean };
@@ -1334,6 +1480,7 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      subscribe_stock: { Args: { variant: string }; Returns: undefined };
       write_shopping: {
         Args: {
           expected: number;

@@ -9,6 +9,7 @@ import { money, type Product, type Variant } from "@/lib/catalog";
 import { pinSchema } from "@/schemas/catalog";
 import { deliveryWindow } from "@/lib/delivery";
 import { Modal } from "./Modal";
+import { StockAlert } from "./StockAlert";
 
 function Delivery({ days }: { days: [number, number] }) {
   const [message, set] = useState("");
@@ -221,7 +222,8 @@ export function BuyBox({
                 key={r.id}
                 className={option}
                 aria-pressed={selected === r.id}
-                disabled={!r.stock}
+                title={!r.stock ? "Sold out · get notified" : undefined}
+                aria-label={r.stock ? r.size : r.size + " · sold out"}
                 onClick={() => select(r.id)}
               >
                 {r.size}
@@ -235,6 +237,7 @@ export function BuyBox({
               ? v.stock + " in stock"
               : "Sold out"}
         </p>
+        {!v.stock && !offline && <StockAlert key={v.id} id={v.id} />}
       </div>
       <div className="grid grid-cols-[1fr_auto] gap-2">
         <Button
