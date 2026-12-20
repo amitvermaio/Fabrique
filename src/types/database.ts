@@ -17,10 +17,11 @@ export type Database = {
           message: string;
           order_id: string | null;
           sent_at: string | null;
+          shipment: boolean;
           subscription_id: string | null;
           topic: string;
           updated_at: string;
-          user_id: string;
+          user_id: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -30,10 +31,11 @@ export type Database = {
           message: string;
           order_id?: string | null;
           sent_at?: string | null;
+          shipment?: boolean;
           subscription_id?: string | null;
           topic: string;
           updated_at?: string;
-          user_id: string;
+          user_id?: string | null;
         };
         Update: {
           created_at?: string;
@@ -42,10 +44,11 @@ export type Database = {
           message?: string;
           order_id?: string | null;
           sent_at?: string | null;
+          shipment?: boolean;
           subscription_id?: string | null;
           topic?: string;
           updated_at?: string;
-          user_id?: string;
+          user_id?: string | null;
         };
         Relationships: [
           {
@@ -624,6 +627,49 @@ export type Database = {
           },
         ];
       };
+      order_notes: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          created_at: string;
+          id: string;
+          order_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          created_at?: string;
+          id?: string;
+          order_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          order_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "order_notes_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_notes_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       order_status_history: {
         Row: {
           created_at: string;
@@ -831,6 +877,7 @@ export type Database = {
           created_at: string;
           currency: string;
           id: string;
+          low_stock_threshold: number;
           price: number;
           product_id: string;
           size: string;
@@ -845,6 +892,7 @@ export type Database = {
           created_at?: string;
           currency: string;
           id?: string;
+          low_stock_threshold?: number;
           price: number;
           product_id: string;
           size: string;
@@ -858,6 +906,7 @@ export type Database = {
           created_at?: string;
           currency?: string;
           id?: string;
+          low_stock_threshold?: number;
           price?: number;
           product_id?: string;
           size?: string;
@@ -1397,6 +1446,30 @@ export type Database = {
     };
     Functions: {
       abort_checkout: { Args: { oid: string }; Returns: undefined };
+      admin_change_orders: {
+        Args: { fields: Json; ids: string[]; operation: string };
+        Returns: undefined;
+      };
+      admin_metrics: { Args: { days: number }; Returns: Json };
+      admin_order_rows: {
+        Args: { filters: Json };
+        Returns: {
+          created_at: string;
+          currency: string;
+          customer: string;
+          email: string;
+          id: string;
+          payment: string;
+          status: string;
+          total: number;
+          tracking_number: string;
+          units: number;
+        }[];
+      };
+      admin_read: {
+        Args: { action_name: string; subject?: string };
+        Returns: undefined;
+      };
       catalog_matches: {
         Args: { term: string };
         Returns: {
@@ -1414,6 +1487,14 @@ export type Database = {
         }[];
       };
       claim_confirmation: { Args: { oid: string }; Returns: boolean };
+      claim_updates: {
+        Args: { shipments?: string[] };
+        Returns: {
+          body: string;
+          notice_id: string;
+          recipient: string;
+        }[];
+      };
       coupon_usage: {
         Args: { buyer: string; contact: string; promo_id: string };
         Returns: {

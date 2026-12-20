@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { pricingSettings } from "@/server/queries/settings";
 import { PricingForm } from "@/components/admin/PricingForm";
 import type { Database } from "@/types/database";
@@ -120,11 +119,8 @@ export default async function Settings() {
   const data = await pricingSettings();
   if (!data) redirect("/login");
   return (
-    <main className="mx-auto max-w-5xl px-gutter py-12 text-sm">
-      <Link href="/" className="underline">
-        Return to store
-      </Link>
-      <h1 className="editorial my-8">Pricing settings</h1>
+    <section className="max-w-5xl text-sm">
+      <h1 className="mb-8 font-display text-5xl">Pricing settings</h1>
       <h2 className="mb-6 font-display text-4xl">Delivery</h2>
       {data.rates.map((r) => (
         <section key={r.id} className="border-t pt-4">
@@ -152,6 +148,6 @@ export default async function Settings() {
         <Offer key={c.id} c={c} />
       ))}
       <Offer />
-    </main>
+    </section>
   );
 }

@@ -13,3 +13,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | 0007 | [Cart, wishlist and server pricing](0007-cart-and-pricing.md) | 2026-12-20 | Documents account sync, guest merging, stock checks, discount and shipping calculations, and admin settings. |
 | 0008 | [Stripe checkout and payment fulfillment](0008-stripe-checkout.md) | 2026-12-20 | Maps reservations, Stripe test sessions, signed webhooks, transactional fulfillment, refunds, guest access and Resend delivery. |
 | 0009 | [Customer account and after-sales service](0009-customer-account.md) | 2026-12-20 | Covers personal settings, address book, tracking, invoices, reorders, return evidence, reviews, wishlist and notification delivery. |
+| 0010 | [Owner dashboard and order fulfillment](0010-owner-panel.md) | 2026-12-20 | Covers role checks, reporting, order operations, stock restoration, shipment emails, documents and audit records. |

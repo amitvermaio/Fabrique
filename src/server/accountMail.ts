@@ -1,13 +1,15 @@
 import "server-only";
 import { Resend } from "resend";
 import { serviceClient } from "@/lib/supabase/admin";
-export async function deliverUpdates() {
+export async function deliverUpdates(shipments?: string[]) {
   const key = process.env.RESEND_API_KEY,
     from = process.env.EMAIL_FROM;
   if (!key || !from) throw Error("Mail unavailable");
   const client = new Resend(key);
   const db = serviceClient();
-  const { data, error } = await db.rpc("claim_account_mail");
+  const { data, error } = shipments
+    ? await db.rpc("claim_updates", { shipments })
+    : await db.rpc("claim_account_mail");
   if (error) throw error;
   let sent = 0;
   for (const row of data) {
@@ -15,10 +17,14 @@ export async function deliverUpdates() {
       {
         from,
         to: row.recipient,
-        subject: "Fabrique · Account update",
+        subject: row.body.includes(" has shipped.")
+          ? "Fabrique · Your order has shipped"
+          : "Fabrique · Account update",
         text:
           row.body +
-          "\n\nView your updates or manage email preferences in your Fabrique account.",
+          (row.body.includes(" has shipped.")
+            ? "\n\nThank you for shopping with Fabrique."
+            : "\n\nView your updates or manage email preferences in your Fabrique account."),
       },
       { idempotencyKey: "account/" + row.notice_id },
     );

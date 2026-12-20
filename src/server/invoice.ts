@@ -21,10 +21,12 @@ type Invoice = Pick<
     "product_name" | "price" | "size" | "color" | "quantity"
   >[];
 };
-export async function invoice(order: Invoice) {
+export async function invoice(order: Invoice, packing = false) {
   if (order.total === null) throw Error("Missing order total");
   const pdf = await PDFDocument.create();
-  pdf.setTitle("Fabrique · Invoice " + order.id);
+  pdf.setTitle(
+    "Fabrique · " + (packing ? "Packing slip " : "Invoice ") + order.id,
+  );
   pdf.registerFontkit(fontkit);
   const bytes = await readFile(
     join(
@@ -71,7 +73,7 @@ export async function invoice(order: Invoice) {
       color: ink,
     });
     y = 779;
-    write("INVOICE   /   TEST MODE", 551, 11, true);
+    write(packing ? "PACKING SLIP" : "INVOICE   /   TEST MODE", 551, 11, true);
     y = 748;
     rule();
     y -= 24;
@@ -103,8 +105,11 @@ export async function invoice(order: Invoice) {
   function table() {
     write("PIECE", 44);
     write("QTY", 325, 10, true);
-    write("UNIT PRICE", 430, 10, true);
-    write("AMOUNT", 551, 10, true);
+    if (packing) write("SKU", 551, 10, true);
+    else {
+      write("UNIT PRICE", 430, 10, true);
+      write("AMOUNT", 551, 10, true);
+    }
     y -= 12;
     rule();
     y -= 22;
@@ -130,14 +135,28 @@ export async function invoice(order: Invoice) {
       table();
     }
     write(String(item.quantity), 325, 10, true);
-    write(amount(item.price), 430, 10, true);
-    write(amount(item.price * item.quantity), 551, 10, true);
+    if (packing) write("sku" in item ? String(item.sku) : "", 551, 10, true);
+    else {
+      write(amount(item.price), 430, 10, true);
+      write(amount(item.price * item.quantity), 551, 10, true);
+    }
     for (const row of rows) {
       space(16);
       write(row, 44);
       y -= 15;
     }
     y -= 12;
+  }
+  if (packing) {
+    space(55);
+    rule();
+    y -= 24;
+    write(
+      "Total pieces  " + order.order_items.reduce((n, i) => n + i.quantity, 0),
+      44,
+    );
+    write("Packed by  ____________________", 551, 10, true);
+    return pdf.save();
   }
   space(175);
   rule();
