@@ -94,9 +94,10 @@ begin
  end loop;
 end $$;
 
-insert into coupons(code,percent_off,amount_off,currency,minimum) values
- ('WELCOME10',10,null,'INR',100000),('STYLE500',null,50000,'INR',500000)
+insert into coupons(code,percent_off,amount_off,currency,minimum,max_discount) values
+ ('WELCOME10',10,null,'INR',99900,30000),('FABRIQUE20',20,null,'INR',249900,75000),
+ ('FLAT200',null,20000,'INR',149900,50000)
 on conflict(code) do nothing;
-insert into shipping_methods(code,name,price,currency,min_days,max_days) values
- ('standard','Standard delivery',9900,'INR',4,7),('express','Express delivery',24900,'INR',1,3)
+insert into shipping_methods(code,name,price,currency,min_days,max_days,free_from) values
+ ('standard','Standard delivery',9900,'INR',4,7,199900),('express','Express delivery',19900,'INR',1,3,null)
 on conflict(code) do nothing;

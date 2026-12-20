@@ -1,3 +1,4 @@
+import { priceCart } from "@/server/pricing";
 import Link from "next/link";
 import { z } from "zod";
 import { money } from "@/lib/catalog";
@@ -9,7 +10,14 @@ export default async function Checkout({
   const id = z.uuid().safeParse((await searchParams).variant);
   const item = id.success ? await checkoutItem(id.data) : null;
   const method =
-    item && (await shippingMethods()).find((m) => m.currency === item.currency);
+    item &&
+    (await shippingMethods()).find(
+      (m) => m.currency === item.currency && m.code === "standard",
+    );
+  const quote =
+    item?.stock && method
+      ? priceCart([{ ...item, quantity: 1 }], method)
+      : null;
   return (
     <section className="mx-auto w-full max-w-xl space-y-6 px-6 py-section">
       <h1 className="editorial">Order review</h1>
@@ -31,15 +39,14 @@ export default async function Checkout({
           <div className="flex justify-between">
             Item <span>{money(item.price, item.currency)}</span>
           </div>
-          {method ? (
+          {method && quote ? (
             <>
               <div className="flex justify-between">
                 {method.name}
-                <span>{money(method.price, item.currency)}</span>
+                <span>{money(quote.shipping, item.currency)}</span>
               </div>
               <strong className="flex justify-between border-t pt-5">
-                Estimated total{" "}
-                <span>{money(item.price + method.price, item.currency)}</span>
+                Estimated total <span>{money(quote.total, item.currency)}</span>
               </strong>
             </>
           ) : (

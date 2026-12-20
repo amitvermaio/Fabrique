@@ -13,7 +13,7 @@ async function merchandising() {
   const [promo, lines] = await Promise.all([
     service
       .from("coupons")
-      .select("code,percent_off,minimum,currency")
+      .select("code,percent_off,minimum,currency,max_discount")
       .eq("code", "WELCOME10")
       .eq("active", true)
       .lte("starts_at", new Date().toISOString())

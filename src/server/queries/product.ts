@@ -33,7 +33,7 @@ export async function checkoutItem(variant: string) {
 export async function shippingMethods() {
   const { data, error } = await publicClient()
     .from("shipping_methods")
-    .select("name,code,price,currency,min_days,max_days")
+    .select("name,code,price,currency,min_days,max_days,free_from")
     .eq("active", true)
     .order("price");
   if (error) throw new Error("Shipping unavailable");

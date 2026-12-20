@@ -33,7 +33,8 @@ async function Catalog() {
             <aside className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 bg-ink px-gutter py-10 text-center text-white">
               <p className="font-display text-4xl">
                 {offer.percent_off}% off orders from{" "}
-                {money(offer.minimum, offer.currency)}
+                {money(offer.minimum, offer.currency)}, up to{" "}
+                {money(offer.max_discount, offer.currency)}
               </p>
               <span className="text-sm">
                 Use code{" "}

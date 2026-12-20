@@ -29,6 +29,9 @@ test("shop controls persist across visits", async ({ page }) => {
   await expect(favorite).toHaveAttribute("aria-pressed", "true");
   await card.getByRole("button", { name: /Quick view/ }).click();
   await page.getByRole("button", { name: "Add to cart" }).click();
+  await expect(page.getByRole("button", { name: "Cart, 1 item" })).toBeVisible({
+    timeout: 10000,
+  });
   await page.reload();
   await page.getByRole("button", { name: "Cart, 1 item" }).click();
   await page.getByRole("button", { name: /Increase/ }).click();

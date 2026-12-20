@@ -75,12 +75,7 @@ function Favorite({ product: p }: { product: Product }) {
     <button
       aria-pressed={saved}
       aria-label={`Save ${p.name} to wishlist`}
-      onClick={() => {
-        toggle(p.id);
-        toast(
-          saved ? "Removed from wishlist" : "Saved to wishlist on this device",
-        );
-      }}
+      onClick={() => void toggle(p.id)}
       className="absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-background/95 text-foreground"
     >
       <Heart size={19} fill={saved ? "currentColor" : "none"} />
@@ -96,7 +91,8 @@ function Details({
 }) {
   const [variant, select] = useState(p.variants[0]);
   const count = useShopping((s) => s.quantities[variant.id] ?? 0);
-  const update = useShopping((s) => s.setQuantity);
+  const send = useShopping((s) => s.send);
+  const busy = useShopping((s) => s.busy);
   const limit = count >= Math.min(99, variant.stock);
   return (
     <Dialog.Portal>
@@ -130,9 +126,9 @@ function Details({
             </div>
           </fieldset>
           <Button
-            disabled={limit}
-            onClick={() => {
-              update(variant.id, count + 1);
+            disabled={limit || busy}
+            onClick={async () => {
+              if (!(await send({ type: "add", id: variant.id }))) return;
               close();
               toast("Added to cart");
             }}

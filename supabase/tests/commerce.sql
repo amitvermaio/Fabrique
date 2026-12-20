@@ -48,7 +48,7 @@ begin
  select * into strict v from product_variants where sku='FAB-001-M';
  oid:=place_order(null,'test@example.invalid',details,(select id from shipping_methods where code='standard'),
   jsonb_build_array(jsonb_build_object('variant_id',v.id,'quantity',2,'price',1)),'welcome10');
- if (select total from orders where id=oid)<>459720 then raise exception 'Pricing mismatch'; end if;
+ if (select total from orders where id=oid)<>469800 then raise exception 'Pricing mismatch'; end if;
  update orders set status='paid' where id=oid;
  update product_variants set stock=1 where id=v.id;
  begin

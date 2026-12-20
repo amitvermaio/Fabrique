@@ -2,67 +2,12 @@
 import { Suggestions } from "./Suggestions";
 import { useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X, Minus, Plus } from "lucide-react";
+import { X } from "lucide-react";
 import { useShopping } from "@/store/shopping";
-import { money, type Product } from "@/lib/catalog";
+import { type Product } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
-import { ProductCard, ProductPhoto } from "./ProductCard";
-
-function Cart({ products }: { products: Product[] }) {
-  const quantities = useShopping((s) => s.quantities);
-  const update = useShopping((s) => s.setQuantity);
-  const rows = products.flatMap((p) =>
-    p.variants
-      .filter((v) => quantities[v.id])
-      .map((v) => ({ p, v, count: quantities[v.id] })),
-  );
-  return rows.length ? (
-    <ul className="divide-y">
-      {rows.map(({ p, v, count }) => (
-        <li key={v.id} className="flex gap-4 py-5">
-          <div className="relative w-24 shrink-0">
-            <ProductPhoto product={p} />
-          </div>
-          <div>
-            <p>{p.name}</p>
-            <p className="text-sm text-muted-foreground">
-              {v.size} · {v.color} · {money(v.price, v.currency)}
-            </p>
-            <div className="mt-2 flex items-center gap-2">
-              <Button
-                size="icon"
-                variant="ghost"
-                aria-label={"Decrease " + p.name}
-                onClick={() => update(v.id, count - 1)}
-              >
-                <Minus />
-              </Button>
-              {count}
-              <Button
-                size="icon"
-                variant="ghost"
-                disabled={count >= Math.min(v.stock, 99)}
-                aria-label={"Increase " + p.name}
-                onClick={() => update(v.id, count + 1)}
-              >
-                <Plus />
-              </Button>
-              <button
-                className="text-xs underline"
-                onClick={() => update(v.id, 0)}
-              >
-                Remove
-              </button>
-            </div>
-          </div>
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <p>Your cart is empty.</p>
-  );
-}
-
+import { ProductCard } from "./ProductCard";
+import { Cart, Wishlist } from "./Cart";
 export function ShopPanel({
   products,
   groups,
@@ -70,11 +15,10 @@ export function ShopPanel({
   products: Product[];
   groups: Record<string, string>;
 }) {
-  const { panel, open, saved, collection } = useShopping();
+  const { panel, open, collection } = useShopping();
 
   const opener = useRef<HTMLElement | null>(null);
   const matches = products.filter((p) => {
-    if (panel === "saved") return saved.includes(p.id);
     return !collection || p.collections.includes(collection);
   });
   return (
@@ -137,7 +81,9 @@ export function ShopPanel({
           {panel === "search" ? (
             <Suggestions />
           ) : panel === "cart" ? (
-            <Cart products={products} />
+            <Cart products={products} drawer />
+          ) : panel === "saved" ? (
+            <Wishlist products={products} drawer />
           ) : matches.length ? (
             <div className="grid grid-cols-2 gap-x-4 gap-y-8">
               {matches.map((p) => (
@@ -145,11 +91,7 @@ export function ShopPanel({
               ))}
             </div>
           ) : (
-            <p role="status">
-              {panel === "saved"
-                ? "Your wishlist is empty."
-                : "No matching pieces."}
-            </p>
+            <p role="status">No matching pieces.</p>
           )}
         </Dialog.Content>
       </Dialog.Portal>

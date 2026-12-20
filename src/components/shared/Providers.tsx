@@ -1,6 +1,8 @@
 "use client";
 import { ThemeProvider, useTheme } from "next-themes";
 import { Toaster } from "sonner";
+import { ShoppingSync } from "./ShoppingSync";
+import { Suspense } from "react";
 
 function Notifications() {
   const { resolvedTheme } = useTheme();
@@ -18,6 +20,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
     >
       {children}
+      <Suspense fallback={null}>
+        <ShoppingSync />
+      </Suspense>
       <Notifications />
     </ThemeProvider>
   );

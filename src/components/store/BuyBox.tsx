@@ -109,11 +109,7 @@ export function BuyBox({
         return toast("Price changed. Please review it before continuing.");
       if (direct) return router.push("/checkout?variant=" + selected);
       const cart = useShopping.getState();
-      const count = cart.quantities[selected] ?? 0;
-      if (count >= Math.min(99, latest.stock))
-        return toast.error("Cart already contains the maximum available");
-      cart.setQuantity(selected, count + 1);
-      cart.open("cart");
+      if (await cart.send({ type: "add", id: selected })) cart.open("cart");
     } finally {
       setBusy(false);
     }
@@ -254,8 +250,7 @@ export function BuyBox({
           aria-label="Save to wishlist"
           aria-pressed={saved}
           onClick={() => {
-            useShopping.getState().toggle(p.id);
-            toast(saved ? "Removed from wishlist" : "Saved to wishlist");
+            void useShopping.getState().toggle(p.id);
           }}
         >
           <Heart fill={saved ? "currentColor" : "none"} />

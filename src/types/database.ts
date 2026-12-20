@@ -197,23 +197,62 @@ export type Database = {
           },
         ];
       };
+      cart_merges: {
+        Row: {
+          cart_id: string;
+          created_at: string;
+          token: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cart_id: string;
+          created_at?: string;
+          token: string;
+        };
+        Update: {
+          cart_id?: string;
+          created_at?: string;
+          token?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cart_merges_cart_id_fkey";
+            columns: ["cart_id"];
+            isOneToOne: false;
+            referencedRelation: "carts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       carts: {
         Row: {
+          coupon_code: string | null;
           created_at: string;
           id: string;
+          later: NonNullable<Json>;
+          method: string;
+          revision: number;
           updated_at: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          coupon_code?: string | null;
           created_at?: string;
           id?: string;
+          later?: NonNullable<Json>;
+          method?: string;
+          revision?: number;
           updated_at?: string;
           user_id: string;
         };
         Update: {
+          coupon_code?: string | null;
           created_at?: string;
           id?: string;
+          later?: NonNullable<Json>;
+          method?: string;
+          revision?: number;
           updated_at?: string;
           user_id?: string;
         };
@@ -340,10 +379,13 @@ export type Database = {
           currency: string;
           ends_at: string | null;
           id: string;
+          max_discount: number;
           minimum: number;
+          per_customer_limit: number;
           percent_off: number | null;
           starts_at: string;
           updated_at: string;
+          usage_limit: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -354,10 +396,13 @@ export type Database = {
           currency: string;
           ends_at?: string | null;
           id?: string;
+          max_discount?: number;
           minimum?: number;
+          per_customer_limit?: number;
           percent_off?: number | null;
           starts_at?: string;
           updated_at?: string;
+          usage_limit?: number | null;
         };
         Update: {
           active?: boolean;
@@ -367,10 +412,13 @@ export type Database = {
           currency?: string;
           ends_at?: string | null;
           id?: string;
+          max_discount?: number;
           minimum?: number;
+          per_customer_limit?: number;
           percent_off?: number | null;
           starts_at?: string;
           updated_at?: string;
+          usage_limit?: number | null;
         };
         Relationships: [];
       };
@@ -1015,6 +1063,7 @@ export type Database = {
           code: string;
           created_at: string;
           currency: string;
+          free_from: number | null;
           id: string;
           max_days: number;
           min_days: number;
@@ -1028,6 +1077,7 @@ export type Database = {
           code: string;
           created_at?: string;
           currency: string;
+          free_from?: number | null;
           id?: string;
           max_days: number;
           min_days: number;
@@ -1040,6 +1090,7 @@ export type Database = {
           code?: string;
           created_at?: string;
           currency?: string;
+          free_from?: number | null;
           id?: string;
           max_days?: number;
           min_days?: number;
@@ -1173,6 +1224,13 @@ export type Database = {
           title: string;
         }[];
       };
+      coupon_usage: {
+        Args: { buyer: string; contact: string; promo_id: string };
+        Returns: {
+          customer_count: number;
+          total_count: number;
+        }[];
+      };
       decrement_stock: { Args: { p_order: string }; Returns: boolean };
       place_order: {
         Args: {
@@ -1184,6 +1242,10 @@ export type Database = {
           p_user_id: string;
         };
         Returns: string;
+      };
+      read_shopping: {
+        Args: { merge_token: string; owner_id: string };
+        Returns: Json;
       };
       restore_stock: { Args: { p_order: string }; Returns: boolean };
       review_vote_counts: {
@@ -1213,6 +1275,15 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      write_shopping: {
+        Args: {
+          expected: number;
+          merge_token: string;
+          owner_id: string;
+          snapshot: Json;
+        };
+        Returns: boolean;
       };
     };
     Enums: {

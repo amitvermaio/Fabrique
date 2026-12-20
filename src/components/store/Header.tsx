@@ -11,7 +11,7 @@ import {
   Moon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useShopping } from "@/store/shopping";
 
@@ -27,9 +27,6 @@ export function Header() {
   const { resolvedTheme, setTheme } = useTheme();
   const { open, quantities, saved } = useShopping();
   const count = Object.values(quantities).reduce((n, x) => n + x, 0);
-  useEffect(() => {
-    void useShopping.persist.rehydrate();
-  }, []);
   return (
     <header
       id="top"
