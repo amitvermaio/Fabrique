@@ -278,6 +278,11 @@ function Summary() {
         ))}
       </dl>
       {error && <p role="alert">{error}</p>}
+      <Button className="w-full" asChild>
+        <Link href="/checkout" onClick={close}>
+          Checkout
+        </Link>
+      </Button>
     </section>
   );
 }

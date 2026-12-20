@@ -302,6 +302,60 @@ export type Database = {
           },
         ];
       };
+      checkout_attempts: {
+        Row: {
+          access_token: string;
+          attempt_key: string;
+          created_at: string;
+          expires_at: string;
+          from_cart: boolean;
+          guest_cart: string | null;
+          intent_id: string | null;
+          mail_lease_until: string | null;
+          mail_queued_at: string | null;
+          mail_sent_at: string | null;
+          order_id: string;
+          session_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          access_token?: string;
+          attempt_key?: string;
+          created_at?: string;
+          expires_at: string;
+          from_cart: boolean;
+          guest_cart?: string | null;
+          intent_id?: string | null;
+          mail_lease_until?: string | null;
+          mail_queued_at?: string | null;
+          mail_sent_at?: string | null;
+          order_id: string;
+          session_id?: string | null;
+        };
+        Update: {
+          access_token?: string;
+          attempt_key?: string;
+          created_at?: string;
+          expires_at?: string;
+          from_cart?: boolean;
+          guest_cart?: string | null;
+          intent_id?: string | null;
+          mail_lease_until?: string | null;
+          mail_queued_at?: string | null;
+          mail_sent_at?: string | null;
+          order_id?: string;
+          session_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "checkout_attempts_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: true;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       collection_products: {
         Row: {
           collection_id: string;
@@ -1216,6 +1270,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      abort_checkout: { Args: { oid: string }; Returns: undefined };
       catalog_matches: {
         Args: { term: string };
         Returns: {
@@ -1224,6 +1279,7 @@ export type Database = {
           title: string;
         }[];
       };
+      claim_confirmation: { Args: { oid: string }; Returns: boolean };
       coupon_usage: {
         Args: { buyer: string; contact: string; promo_id: string };
         Returns: {
@@ -1243,10 +1299,12 @@ export type Database = {
         };
         Returns: string;
       };
+      process_stripe_event: { Args: { payload: Json }; Returns: undefined };
       read_shopping: {
         Args: { merge_token: string; owner_id: string };
         Returns: Json;
       };
+      reserve_checkout: { Args: { payload: Json }; Returns: string };
       restore_stock: { Args: { p_order: string }; Returns: boolean };
       review_vote_counts: {
         Args: { product: string };

@@ -51,6 +51,9 @@ function clearGuest(token?: string) {
   }
 }
 let queue = Promise.resolve(false);
+export function guestCartToken() {
+  return loadGuest()?.token ?? null;
+}
 let generation = 0;
 export const useShopping = create<Shopping>((set, get) => ({
   ...emptyBasket(),

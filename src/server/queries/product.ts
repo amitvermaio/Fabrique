@@ -21,15 +21,6 @@ export async function stockFor(id: string) {
   if (error) throw new Error("Inventory unavailable");
   return data;
 }
-export async function checkoutItem(variant: string) {
-  const { data, error } = await publicClient()
-    .from("product_variants")
-    .select("id,price,currency,size,color,stock,products!inner(name,slug)")
-    .eq("id", variant)
-    .maybeSingle();
-  if (error) throw new Error("Unable to confirm availability");
-  return data;
-}
 export async function shippingMethods() {
   const { data, error } = await publicClient()
     .from("shipping_methods")

@@ -11,3 +11,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | 0005 | [Catalog photography and homepage performance](0005-catalog-images-performance.md) | 2026-12-20 | Replaces demo image requests with local catalog sheets and reduces work before the first scroll. |
 | 0006 | [Catalog, search and product details](0006-catalog-and-products.md) | 2026-12-20 | Covers URL filters, search, live variants, direct review, moderated photos, votes and Q&A. |
 | 0007 | [Cart, wishlist and server pricing](0007-cart-and-pricing.md) | 2026-12-20 | Documents account sync, guest merging, stock checks, discount and shipping calculations, and admin settings. |
+| 0008 | [Stripe checkout and payment fulfillment](0008-stripe-checkout.md) | 2026-12-20 | Maps reservations, Stripe test sessions, signed webhooks, transactional fulfillment, refunds, guest access and Resend delivery. |

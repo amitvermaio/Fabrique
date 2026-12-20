@@ -4,6 +4,8 @@ import { serviceClient } from "@/lib/supabase/admin";
 import { publicClient } from "@/server/queries/publicClient";
 import { shippingMethods } from "@/server/queries/product";
 import { CartError, editBasket, mergeBasket } from "@/server/cart";
+import { purchasedGuestBag } from "@/server/queries/orders";
+import { promotion } from "@/server/queries/promotion";
 import { priceCart, type Quote, type Rate } from "@/server/pricing";
 import {
   request,
@@ -22,26 +24,6 @@ export type ShoppingData = {
   notice: string | null;
 };
 type Result = { ok: true; data: ShoppingData } | { ok: false; error: string };
-
-async function promotion(code: string, buyer?: string, email?: string) {
-  const db = serviceClient();
-  const promo = await db
-    .from("coupons")
-    .select("*")
-    .eq("code", code)
-    .maybeSingle();
-  if (promo.error) throw promo.error;
-  if (!promo.data) return null;
-  const counts = await db
-    .rpc("coupon_usage", {
-      buyer: buyer ?? crypto.randomUUID(),
-      contact: email ?? "",
-      promo_id: promo.data.id,
-    })
-    .single();
-  if (counts.error) throw counts.error;
-  return { ...promo.data, ...counts.data };
-}
 
 async function calculate(
   base: Basket,
@@ -137,6 +119,10 @@ export async function shopping(raw: RequestData): Promise<Result> {
       error,
     } = await client.auth.getUser();
     if (error && error.name !== "AuthSessionMissingError") throw error;
+    if (input.guest && (await purchasedGuestBag(input.token))) {
+      input.guest.quantities = {};
+      input.guest.code = null;
+    }
     if (input.action.type !== "refresh" && input.viewer !== (user?.id ?? null))
       throw new CartError("Your session changed. Refresh the page and retry.");
     if (!user)

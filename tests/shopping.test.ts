@@ -1,5 +1,8 @@
 import { vi, it, expect, beforeEach } from "vitest";
 import { shopping } from "@/server/actions/shopping";
+vi.mock("@/server/queries/orders", () => ({
+  purchasedGuestBag: async () => false,
+}));
 import { emptyBasket, type RequestData } from "@/schemas/cart";
 
 const { rpc, user, variant } = vi.hoisted(() => ({
@@ -7,6 +10,7 @@ const { rpc, user, variant } = vi.hoisted(() => ({
   user: "aaaa1111-2222-4333-8444-aaaaaaaaaaaa",
   variant: "aaaa1111-2222-4333-8444-bbbbbbbbbbbb",
 }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({
   serverClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: user } } }) },
