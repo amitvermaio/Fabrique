@@ -1,3 +1,4 @@
+import { isBlocked } from "./admin";
 import "server-only";
 import { serverClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/lib/supabase/admin";
@@ -16,6 +17,7 @@ export async function identity() {
   } = await db.auth.getUser();
   if (error && error.name !== "AuthSessionMissingError")
     throw Error("Session unavailable");
+  if (user && (await isBlocked(db, user.id))) throw Error("Account blocked");
   return { db, user };
 }
 export async function checkoutProfile() {

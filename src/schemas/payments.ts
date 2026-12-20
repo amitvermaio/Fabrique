@@ -8,6 +8,7 @@ export const reasons = {
 };
 export const refundInput = z
   .object({
+    returnId: z.uuid().optional(),
     payment: z.uuid(),
     request: z.uuid(),
     expected: z.int().positive(),

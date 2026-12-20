@@ -22,7 +22,7 @@ const links = [
   ["Bestsellers", "bestsellers"],
   ["Our story", "story"],
 ];
-export function Header() {
+export function Header({ name }: { name: string }) {
   const [menu, setMenu] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   const { open, quantities, saved } = useShopping();
@@ -47,7 +47,7 @@ export function Header() {
         href="/"
         className="order-2 mr-auto font-display text-3xl tracking-[-0.045em] lg:mr-12 lg:text-[2.65rem]"
       >
-        Fabrique
+        {name}
       </Link>
       <nav
         id="navigation"

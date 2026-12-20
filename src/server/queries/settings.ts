@@ -8,10 +8,13 @@ export async function adminSession() {
   } = await db.auth.getUser();
   return user && (await isAdmin(db, user.id)) ? db : null;
 }
-export async function pricingSettings() {
+export async function pricingSettings(section: "coupons" | "shipping") {
   const db = await adminSession();
   if (!db) return null;
-  const audit = await db.rpc("admin_read", { action_name: "settings.view" });
+  const audit = await db.rpc("manage_store", {
+    op: "view",
+    fields: { section },
+  });
   if (audit.error) throw Error("Audit unavailable");
   const [rates, coupons] = await Promise.all([
     db

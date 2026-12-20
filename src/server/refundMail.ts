@@ -1,3 +1,4 @@
+import { replyAddress } from "./queries/storeInfo";
 import "server-only";
 import { Resend } from "resend";
 import { serviceClient } from "@/lib/supabase/admin";
@@ -10,11 +11,13 @@ export async function deliverRefunds(oid?: string) {
     db = serviceClient();
   const { data, error } = await db.rpc("claim_refund_mail", { oid });
   if (error) throw error;
+  const replyTo = data.length ? await replyAddress() : undefined;
   let sent = 0;
   for (const row of data) {
     const result = await client.emails.send(
       {
         from,
+        replyTo,
         to: row.recipient,
         subject: "Fabrique · Refund confirmed for #" + row.order_id.slice(0, 8),
         text:

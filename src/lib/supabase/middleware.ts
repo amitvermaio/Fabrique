@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
-import { isAdmin } from "@/server/queries/admin";
+import { isAdmin, isBlocked } from "@/server/queries/admin";
 import { publicConfig } from "./config";
 
 export async function refreshSession(request: NextRequest) {
@@ -40,6 +40,15 @@ export async function refreshSession(request: NextRequest) {
   });
   const { data } = await client.auth.getClaims();
   const id = data?.claims.sub;
+  if (id && !admin && (await isBlocked(client, id))) {
+    await client.auth.signOut({ scope: "local" });
+    const redirect = NextResponse.redirect(
+      new URL("/login?error=blocked", request.url),
+    );
+    for (const cookie of response.cookies.getAll())
+      redirect.cookies.set(cookie);
+    return redirect;
+  }
   if (protectedPage && (!id || (admin && !(await isAdmin(client, id))))) {
     const redirect = id
       ? NextResponse.redirect(new URL("/account", request.url))

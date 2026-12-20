@@ -56,7 +56,7 @@ export async function detail(db: Staff, id: string) {
   const { data, error } = await db
     .from("orders")
     .select(
-      "id,user_id,email,created_at,shipping_address,tracking_number,tracking_url,status,currency,subtotal,discount,tax,shipping,total,stock_state,profiles(full_name),shipping_methods(name),coupons(code),order_items(id,product_name,sku,size,color,price,quantity),order_status_history(id,status,created_at),order_notes(id,author_id,body,created_at),payments(id,status,amount,stripe_payment_intent,created_at,refunds(amount,status))",
+      "id,user_id,email,created_at,shipping_address,tracking_number,tracking_url,status,currency,subtotal,discount,tax,included_tax,shipping,total,stock_state,profiles(full_name),shipping_methods(name),coupons(code),order_items(id,product_name,sku,size,color,price,quantity),order_status_history(id,status,created_at),order_notes(id,author_id,body,created_at),payments(id,status,amount,stripe_payment_intent,created_at,refunds(amount,status))",
     )
     .eq("id", id)
     .maybeSingle();

@@ -1,3 +1,6 @@
+vi.mock("@/server/queries/storeInfo", () => ({
+  replyAddress: async () => undefined,
+}));
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
 import { editAccount } from "@/server/actions/account";
 import { requestReturn } from "@/server/actions/returns";

@@ -711,6 +711,7 @@ export type Database = {
           discount: number;
           email: string;
           id: string;
+          included_tax: number | null;
           shipping: number;
           shipping_address: NonNullable<Json>;
           shipping_method_id: string;
@@ -732,6 +733,7 @@ export type Database = {
           discount: number;
           email: string;
           id?: string;
+          included_tax?: number | null;
           shipping: number;
           shipping_address: NonNullable<Json>;
           shipping_method_id: string;
@@ -752,6 +754,7 @@ export type Database = {
           discount?: number;
           email?: string;
           id?: string;
+          included_tax?: number | null;
           shipping?: number;
           shipping_address?: NonNullable<Json>;
           shipping_method_id?: string;
@@ -987,39 +990,51 @@ export type Database = {
       };
       products: {
         Row: {
+          archived: boolean;
           brand: string;
           category_id: string;
           created_at: string;
           description: string;
           id: string;
+          model_url: string | null;
           name: string;
           published: boolean;
           search_document: unknown;
+          seo_description: string | null;
+          seo_title: string | null;
           slug: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          archived?: boolean;
           brand?: string;
           category_id: string;
           created_at?: string;
           description: string;
           id?: string;
+          model_url?: string | null;
           name: string;
           published?: boolean;
           search_document?: never;
+          seo_description?: string | null;
+          seo_title?: string | null;
           slug: string;
           updated_at?: string;
         };
         Update: {
+          archived?: boolean;
           brand?: string;
           category_id?: string;
           created_at?: string;
           description?: string;
           id?: string;
+          model_url?: string | null;
           name?: string;
           published?: boolean;
           search_document?: never;
+          seo_description?: string | null;
+          seo_title?: string | null;
           slug?: string;
           updated_at?: string;
         };
@@ -1036,6 +1051,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null;
+          blocked: boolean;
           created_at: string;
           delivery_alerts: boolean;
           full_name: string | null;
@@ -1048,6 +1064,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           avatar_url?: string | null;
+          blocked?: boolean;
           created_at?: string;
           delivery_alerts?: boolean;
           full_name?: string | null;
@@ -1059,6 +1076,7 @@ export type Database = {
         };
         Update: {
           avatar_url?: string | null;
+          blocked?: boolean;
           created_at?: string;
           delivery_alerts?: boolean;
           full_name?: string | null;
@@ -1158,6 +1176,7 @@ export type Database = {
           payment_id: string;
           reason: string;
           restore: boolean;
+          return_id: string | null;
           state: string;
           stripe_id: string | null;
           updated_at: string;
@@ -1171,6 +1190,7 @@ export type Database = {
           payment_id: string;
           reason: string;
           restore: boolean;
+          return_id?: string | null;
           state?: string;
           stripe_id?: string | null;
           updated_at?: string;
@@ -1183,6 +1203,7 @@ export type Database = {
           payment_id?: string;
           reason?: string;
           restore?: boolean;
+          return_id?: string | null;
           state?: string;
           stripe_id?: string | null;
           updated_at?: string;
@@ -1207,6 +1228,13 @@ export type Database = {
             columns: ["payment_id"];
             isOneToOne: false;
             referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "refund_requests_return_id_fkey";
+            columns: ["return_id"];
+            isOneToOne: false;
+            referencedRelation: "returns";
             referencedColumns: ["id"];
           },
         ];
@@ -1538,6 +1566,43 @@ export type Database = {
           },
         ];
       };
+      store_settings: {
+        Row: {
+          contact: string | null;
+          created_at: string;
+          currency: string;
+          name: string;
+          reply_email: string | null;
+          singleton: boolean;
+          support_email: string | null;
+          tax_bps: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          contact?: string | null;
+          created_at?: string;
+          currency?: string;
+          name?: string;
+          reply_email?: string | null;
+          singleton?: boolean;
+          support_email?: string | null;
+          tax_bps?: number;
+          updated_at?: string;
+        };
+        Update: {
+          contact?: string | null;
+          created_at?: string;
+          currency?: string;
+          name?: string;
+          reply_email?: string | null;
+          singleton?: boolean;
+          support_email?: string | null;
+          tax_bps?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       stripe_events: {
         Row: {
           created_at: string;
@@ -1714,6 +1779,7 @@ export type Database = {
       };
       decrement_stock: { Args: { p_order: string }; Returns: boolean };
       default_address: { Args: { aid: string }; Returns: undefined };
+      manage_store: { Args: { fields: Json; op: string }; Returns: undefined };
       payment_audit: {
         Args: { activity: string; pid?: string };
         Returns: undefined;
@@ -1774,6 +1840,18 @@ export type Database = {
         };
         Returns: undefined;
       };
+      reserve_return_refund: {
+        Args: {
+          expected: number;
+          pid: string;
+          requested: number;
+          restock: boolean;
+          return_key: string;
+          rid: string;
+          why: string;
+        };
+        Returns: undefined;
+      };
       restore_stock: { Args: { p_order: string }; Returns: boolean };
       review_vote_counts: {
         Args: { product: string };
@@ -1782,17 +1860,22 @@ export type Database = {
           votes: number;
         }[];
       };
+      save_catalog: { Args: { batch: Json }; Returns: string };
       search_products: {
         Args: { term: string };
         Returns: {
+          archived: boolean;
           brand: string;
           category_id: string;
           created_at: string;
           description: string;
           id: string;
+          model_url: string | null;
           name: string;
           published: boolean;
           search_document: unknown;
+          seo_description: string | null;
+          seo_title: string | null;
           slug: string;
           updated_at: string;
         }[];
@@ -1802,6 +1885,28 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      staff_customers: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          blocked: boolean;
+          created_at: string;
+          email: string;
+          full_name: string;
+          id: string;
+          lifetime: number;
+          orders_count: number;
+        }[];
+      };
+      store_info: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          contact: string;
+          currency: string;
+          name: string;
+          support_email: string;
+          tax_bps: number;
+        }[];
       };
       subscribe_stock: { Args: { variant: string }; Returns: undefined };
       write_shopping: {

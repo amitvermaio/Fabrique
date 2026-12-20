@@ -1,3 +1,4 @@
+import { catalogAsset } from "@/lib/catalogMedia";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { publicClient } from "./publicClient";
@@ -41,7 +42,7 @@ export async function getHome() {
       client
         .from("products")
         .select(
-          "id,name,slug,brand,created_at,categories(name,slug),description,product_variants(id,color,size,stock,price,currency,compare_at_price),product_images(url,position),reviews(display_name,rating,body),collection_products(collections(name,slug,description))",
+          "id,name,slug,brand,created_at,model_url,seo_title,seo_description,categories(name,slug),description,product_variants(id,color,size,stock,price,currency,compare_at_price),product_images(url,position),reviews(display_name,rating,body),collection_products(collections(name,slug,description))",
         )
         .eq("published", true)
         .order("created_at", { ascending: false })
@@ -98,16 +99,20 @@ export async function getHome() {
       name: row.name,
       slug: row.slug,
       brand: row.brand,
+      model:
+        row.model_url && catalogAsset(row.model_url, true)
+          ? row.model_url
+          : null,
+      seoTitle: row.seo_title,
+      seoDescription: row.seo_description,
       created: row.created_at,
       category: row.categories ?? undefined,
       images: row.product_images
         .map((i) => i.url)
-        .filter((url) => url.startsWith("https://images.unsplash.com/photo-")),
+        .filter((url) => catalogAsset(url)),
       demoPhoto: seedPhoto(row.slug, first),
       description: row.description,
-      image: first?.startsWith("https://images.unsplash.com/photo-")
-        ? first
-        : null,
+      image: first && catalogAsset(first) ? first : null,
       variants: row.product_variants.sort(
         (a, b) =>
           Number(!a.stock) - Number(!b.stock) ||

@@ -30,7 +30,15 @@ export function Resync({ id }: { id: string }) {
     </Button>
   );
 }
-export function RefundButton({ payment: p }: { payment: PaymentRow }) {
+export function RefundButton({
+  payment: p,
+  returnId,
+  limit,
+}: {
+  returnId?: string;
+  limit?: number;
+  payment: PaymentRow;
+}) {
   const [open, setOpen] = useState(false);
   const [busy, start] = useTransition();
   const [error, setError] = useState("");
@@ -38,7 +46,8 @@ export function RefundButton({ payment: p }: { payment: PaymentRow }) {
   const [confirm, setConfirm] = useState(false);
   const balance = p.amount - p.refunded;
   const retry = p.request_state === "reserved";
-  const fixed = ((p.request_amount ?? balance) / 100).toFixed(2);
+  const max = Math.min(limit ?? balance, balance);
+  const fixed = ((p.request_amount ?? max) / 100).toFixed(2);
   const [amount, setAmount] = useState(fixed);
   const [reason, setReason] = useState(p.reason ?? "requested_by_customer");
   const [restore, setRestore] = useState(!!p.restore);
@@ -79,7 +88,7 @@ export function RefundButton({ payment: p }: { payment: PaymentRow }) {
           <Dialog.Description className="wrap-anywhere text-muted-foreground">
             Order #{p.order_id.slice(0, 8)} · {p.stripe_payment_intent}
             <br />
-            Available {money(balance, p.currency)} · Stripe test mode
+            Available {money(max, p.currency)} · Stripe test mode
           </Dialog.Description>
           <form
             className="grid gap-4"
@@ -97,6 +106,7 @@ export function RefundButton({ payment: p }: { payment: PaymentRow }) {
               start(async () => {
                 try {
                   const r = await refundPayment({
+                    returnId,
                     payment: p.id,
                     request,
                     expected: balance,
@@ -144,7 +154,7 @@ export function RefundButton({ payment: p }: { payment: PaymentRow }) {
                       type="number"
                       step="0.01"
                       min="0.01"
-                      max={(balance / 100).toFixed(2)}
+                      max={(max / 100).toFixed(2)}
                       className="mt-1 w-full rounded border p-3"
                       value={amount}
                       onChange={(e) => {

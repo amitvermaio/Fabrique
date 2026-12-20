@@ -6,6 +6,13 @@ import { useTheme } from "next-themes";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   LayoutDashboard,
+  Boxes,
+  Shirt,
+  Users,
+  TicketPercent,
+  Truck,
+  MessagesSquare,
+  Undo2,
   CreditCard,
   Package,
   History,
@@ -25,10 +32,17 @@ const links = [
   { href: "/admin/orders", label: "Orders", icon: Package },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
   {
-    href: "/admin/settings",
-    label: "Pricing settings",
-    icon: SlidersHorizontal,
+    href: "/admin/products",
+    label: "Products",
+    icon: Shirt,
   },
+  { href: "/admin/inventory", label: "Inventory", icon: Boxes },
+  { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/coupons", label: "Coupons", icon: TicketPercent },
+  { href: "/admin/shipping", label: "Shipping", icon: Truck },
+  { href: "/admin/reviews", label: "Reviews & Q&A", icon: MessagesSquare },
+  { href: "/admin/returns", label: "Returns", icon: Undo2 },
+  { href: "/admin/settings", label: "Store settings", icon: SlidersHorizontal },
   { href: "/admin/audit", label: "Audit log", icon: History },
   { href: "/", label: "Storefront", icon: Store },
 ];
@@ -55,7 +69,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const active = links.find(
     (l) =>
       path === l.href ||
-      (l.href === "/admin/orders" && path.startsWith(l.href + "/")),
+      (l.href !== "/admin" && l.href !== "/" && path.startsWith(l.href + "/")),
   );
   function navigation(search = "") {
     return (
@@ -90,7 +104,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
   return (
     <div className="min-h-dvh text-sm lg:grid lg:grid-cols-[230px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-12 border-r p-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r p-5 lg:flex">
         <Link
           prefetch={false}
           href="/admin"

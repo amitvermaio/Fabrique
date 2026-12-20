@@ -8,6 +8,9 @@ export type Product = {
   id: string;
   name: string;
   slug: string;
+  model?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   brand?: string;
   created?: string;
   category?: { name: string; slug: string };

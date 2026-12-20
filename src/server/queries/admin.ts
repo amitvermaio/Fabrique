@@ -13,3 +13,12 @@ export async function isAdmin(
     .maybeSingle();
   return data?.role === "admin";
 }
+export async function isBlocked(db: SupabaseClient<Database>, id: string) {
+  const { data, error } = await db
+    .from("profiles")
+    .select("blocked")
+    .eq("id", id)
+    .single();
+  if (error) throw Error("Unable to verify account");
+  return data.blocked;
+}

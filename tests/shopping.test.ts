@@ -1,3 +1,4 @@
+vi.mock("@/server/queries/admin", () => ({ isBlocked: async () => false }));
 import { vi, it, expect, beforeEach } from "vitest";
 import { shopping } from "@/server/actions/shopping";
 vi.mock("@/server/queries/orders", () => ({

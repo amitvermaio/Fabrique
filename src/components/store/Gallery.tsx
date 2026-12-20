@@ -131,7 +131,7 @@ export function Gallery({
                     <div className="h-full bg-muted motion-safe:animate-pulse" />
                   }
                 >
-                  <Garment url={"/models/" + p.slug + ".glb"} />
+                  <Garment url={p.model || "/models/" + p.slug + ".glb"} />
                 </Suspense>
               </ViewerBoundary>
             </div>

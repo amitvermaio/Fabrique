@@ -75,7 +75,9 @@ export async function OrderDetails({
           Subtotal: order.subtotal,
           Discount: order.discount ? -order.discount : 0,
           Delivery: order.shipping,
-          "Additional tax": order.tax,
+          ...(order.included_tax !== null
+            ? { "Included tax": order.included_tax }
+            : { "Additional tax": order.tax }),
           Total: order.total,
         }).map(([label, v]) => (
           <div

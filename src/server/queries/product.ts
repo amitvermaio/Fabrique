@@ -1,3 +1,4 @@
+import { storeInfo } from "./storeInfo";
 import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -28,5 +29,6 @@ export async function shippingMethods() {
     .eq("active", true)
     .order("price");
   if (error) throw new Error("Shipping unavailable");
-  return data;
+  const info = await storeInfo();
+  return data.map((r) => ({ ...r, tax_bps: info.tax_bps }));
 }

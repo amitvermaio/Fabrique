@@ -1,4 +1,5 @@
 "use server";
+import { isBlocked } from "@/server/queries/admin";
 import sharp from "sharp";
 import { serverClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/lib/supabase/admin";
@@ -19,7 +20,8 @@ export async function contribute(form: FormData): Promise<Result> {
   const {
     data: { user },
   } = await db.auth.getUser();
-  if (!user) return fail("Sign in to contribute.");
+  if (!user || (await isBlocked(db, user.id)))
+    return fail("Sign in to contribute.");
   const user_id = user.id;
   const read = publicClient();
   if (input.kind === "vote") {

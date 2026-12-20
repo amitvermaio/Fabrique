@@ -1,3 +1,4 @@
+import { replyAddress } from "./queries/storeInfo";
 import "server-only";
 import { Resend } from "resend";
 import { serviceClient } from "@/lib/supabase/admin";
@@ -11,11 +12,13 @@ export async function deliverUpdates(shipments?: string[]) {
     ? await db.rpc("claim_updates", { shipments })
     : await db.rpc("claim_account_mail");
   if (error) throw error;
+  const replyTo = data.length ? await replyAddress() : undefined;
   let sent = 0;
   for (const row of data) {
     const result = await client.emails.send(
       {
         from,
+        replyTo,
         to: row.recipient,
         subject: row.body.includes(" has shipped.")
           ? "Fabrique · Your order has shipped"

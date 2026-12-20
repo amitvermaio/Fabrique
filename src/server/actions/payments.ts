@@ -32,11 +32,12 @@ export async function refundPayment(raw: RefundInput): Promise<Result> {
   if (retry) {
     const { data: r } = await db
       .from("refund_requests")
-      .select("created_at")
+      .select("created_at,return_id")
       .eq("id", v.request)
       .single();
     if (
       !r ||
+      (v.returnId && r.return_id !== v.returnId) ||
       Date.now() - Date.parse(r.created_at) >= 23 * 3600000 ||
       v.amount !== p.request_amount ||
       v.reason !== p.reason ||
@@ -64,7 +65,12 @@ export async function refundPayment(raw: RefundInput): Promise<Result> {
     return fail("Stripe test mode unavailable. Check the test key and retry.");
   }
   if (!retry) {
-    const reserved = await db.rpc("reserve_refund", plan);
+    const reserved = v.returnId
+      ? await db.rpc("reserve_return_refund", {
+          ...plan,
+          return_key: v.returnId,
+        })
+      : await db.rpc("reserve_refund", plan);
     if (reserved.error)
       return fail(
         "Another request or payment change blocked this refund. Refresh before retrying.",

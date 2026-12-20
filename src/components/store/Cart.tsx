@@ -264,7 +264,7 @@ function Summary() {
             ["Subtotal", q.subtotal],
             ["Discount", q.discount ? -q.discount : 0],
             ["Shipping", q.shipping],
-            ["Additional tax (tax included)", q.tax],
+            ["Included tax", q.includedTax],
             ["Estimated total", q.total],
           ] as const
         ).map(([label, value]) => (

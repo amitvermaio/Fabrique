@@ -1,3 +1,4 @@
+import { storeInfo } from "@/server/queries/storeInfo";
 import { Suspense } from "react";
 import { getHome } from "@/server/queries/home";
 import { ShopPanel } from "@/components/store/ShopPanel";
@@ -13,7 +14,7 @@ async function Panels() {
 import { Header } from "@/components/store/Header";
 import { Footer } from "@/components/store/Footer";
 
-export default function StoreLayout({
+export default async function StoreLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -23,7 +24,7 @@ export default function StoreLayout({
       <a href="#main" className="sr-only focus:not-sr-only focus:p-4">
         Skip to content
       </a>
-      <Header />
+      <Header name={(await storeInfo()).name} />
       <main id="main" className="flex flex-1 flex-col">
         {children}
       </main>

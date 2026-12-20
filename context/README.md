@@ -15,3 +15,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | 0009 | [Customer account and after-sales service](0009-customer-account.md) | 2026-12-20 | Covers personal settings, address book, tracking, invoices, reorders, return evidence, reviews, wishlist and notification delivery. |
 | 0010 | [Owner dashboard and order fulfillment](0010-owner-panel.md) | 2026-12-20 | Covers role checks, reporting, order operations, stock restoration, shipment emails, documents and audit records. |
 | 0011 | [Payments, refunds and Stripe reconciliation](0011-admin-payments.md) | 2026-12-20 | Documents the ledger, staff refund requests, webhook settlement, stock options, payment checks and refund mail. |
+| 0012 | [Catalog, inventory and store management](0012-store-management.md) | 2026-12-20 | Covers product media, CSV, inventory, customers, moderation, return refunds, coupons, shipping and included tax. |

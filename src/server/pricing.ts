@@ -4,7 +4,7 @@ type Tables = Database["public"]["Tables"];
 export type Rate = Pick<
   Tables["shipping_methods"]["Row"],
   "code" | "name" | "currency" | "price" | "free_from"
->;
+> & { tax_bps?: number };
 export type Offer = Pick<
   Tables["coupons"]["Row"],
   | "active"
@@ -120,6 +120,9 @@ export function priceCart(
     discount,
     shipping,
     tax,
+    includedTax: Math.round(
+      (net * (rate.tax_bps ?? 0)) / (10000 + (rate.tax_bps ?? 0)),
+    ),
     total,
     currency,
     couponError,

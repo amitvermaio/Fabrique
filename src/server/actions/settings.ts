@@ -54,6 +54,6 @@ export async function saveSettings(form: FormData): Promise<Result> {
       };
   }
   updateTag("catalog");
-  revalidatePath("/admin/settings");
+  revalidatePath(v.kind === "rate" ? "/admin/shipping" : "/admin/coupons");
   return { ok: true, data: "Settings saved" };
 }

@@ -24,15 +24,15 @@ function links(p: Product) {
 export async function generateMetadata({ params }: Props) {
   const p = await productBySlug((await params).slug);
   const { url, image } = links(p);
-  const title = p.name + " — Fabrique";
+  const title = p.seoTitle || p.name + " — Fabrique";
   return {
     title,
-    description: p.description,
+    description: p.seoDescription || p.description,
     alternates: { canonical: url },
     openGraph: {
       title,
       url,
-      description: p.description,
+      description: p.seoDescription || p.description,
       images: image ? [image] : [],
     },
   };
@@ -64,7 +64,7 @@ export default async function Page({ params }: Props) {
     name: p.name,
     image,
     url,
-    description: p.description,
+    description: p.seoDescription || p.description,
     brand: { "@type": "Brand", name: p.brand },
     aggregateRating: p.rating
       ? {
@@ -112,9 +112,12 @@ export default async function Page({ params }: Props) {
             <Gallery
               key={p.id}
               product={p}
-              model={existsSync(
-                join(process.cwd(), "public", "models", p.slug + ".glb"),
-              )}
+              model={
+                !!p.model ||
+                existsSync(
+                  join(process.cwd(), "public", "models", p.slug + ".glb"),
+                )
+              }
             />
           </div>
           <div className="min-w-0 lg:py-6">

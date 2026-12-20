@@ -16,6 +16,7 @@ type Invoice = Pick<
   | "shipping"
   | "tax"
 > & {
+  included_tax?: number | null;
   order_items: Pick<
     CustomerOrder["order_items"][number],
     "product_name" | "price" | "size" | "color" | "quantity"
@@ -165,7 +166,9 @@ export async function invoice(order: Invoice, packing = false) {
     Subtotal: order.subtotal,
     Discount: -order.discount,
     Delivery: order.shipping,
-    "Additional tax": order.tax,
+    ...(order.included_tax != null
+      ? { "Included tax": order.included_tax }
+      : { "Additional tax": order.tax }),
     Total: order.total,
   })) {
     const size = label === "Total" ? 14 : 10;

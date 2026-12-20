@@ -135,7 +135,9 @@ export default async function OrderPage({
           Subtotal: order.subtotal,
           Discount: -order.discount,
           Shipping: order.shipping,
-          "Additional tax": order.tax,
+          ...(order.included_tax !== null
+            ? { "Included tax": order.included_tax }
+            : { "Additional tax": order.tax }),
           ...(refunded ? { Refunded: refunded } : {}),
           "Order total": order.total,
         }).map(([label, value]) => (

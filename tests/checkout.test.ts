@@ -177,6 +177,7 @@ it("sends one confirmation with a stable provider key and handles a duplicate cl
         order_items: [],
       },
     })
+    .mockResolvedValueOnce({ data: { reply_email: "support@example.invalid" } })
     .mockResolvedValueOnce({
       data: { mail_sent_at: "sent", mail_queued_at: "queued" },
     });
@@ -185,7 +186,10 @@ it("sends one confirmation with a stable provider key and handles a duplicate cl
   await confirmOrder(oid);
   expect(mocks.send).toHaveBeenCalledTimes(1);
   expect(mocks.send).toHaveBeenCalledWith(
-    expect.objectContaining({ to: input.form.email }),
+    expect.objectContaining({
+      to: input.form.email,
+      replyTo: "support@example.invalid",
+    }),
     { idempotencyKey: "confirmation/" + oid },
   );
 });

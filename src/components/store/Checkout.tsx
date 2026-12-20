@@ -224,7 +224,7 @@ function Review({
                   Subtotal: q.subtotal,
                   Discount: q.discount ? -q.discount : 0,
                   Shipping: q.shipping,
-                  "Additional tax": q.tax,
+                  "Included tax": q.includedTax,
                   "Estimated total": q.total,
                 }).map(([name, value]) => (
                   <div

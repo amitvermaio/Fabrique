@@ -49,7 +49,7 @@ export async function customerOrder(raw: unknown) {
   const { data, error } = await db
     .from("orders")
     .select(
-      "id,created_at,status,tracking_number,tracking_url,shipping_address,total,subtotal,discount,tax,shipping,currency,order_status_history(id,status,created_at),order_items(id,product_name,variant_id,sku,size,color,quantity,price,returns(id,reason,quantity,request_kind,status,photo_paths)),payments(status)",
+      "id,created_at,status,tracking_number,tracking_url,shipping_address,total,subtotal,discount,tax,included_tax,shipping,currency,order_status_history(id,status,created_at),order_items(id,product_name,variant_id,sku,size,color,quantity,price,returns(id,reason,quantity,request_kind,status,photo_paths)),payments(status)",
     )
     .eq("user_id", user.id)
     .eq("id", id.data)

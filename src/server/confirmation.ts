@@ -1,3 +1,4 @@
+import { replyAddress } from "./queries/storeInfo";
 import "server-only";
 import { Resend } from "resend";
 import { serviceClient } from "@/lib/supabase/admin";
@@ -44,6 +45,7 @@ export async function confirmOrder(oid: string) {
     const sent = await new Resend(process.env.RESEND_API_KEY).emails.send(
       {
         from,
+        replyTo: await replyAddress(),
         to: data.email,
         subject: "Fabrique · Order confirmed " + oid.slice(0, 8).toUpperCase(),
         text: [

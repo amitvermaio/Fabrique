@@ -1,4 +1,5 @@
 "use server";
+import { isBlocked } from "@/server/queries/admin";
 import { serverClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/lib/supabase/admin";
 import { publicClient } from "@/server/queries/publicClient";
@@ -132,6 +133,8 @@ export async function shopping(raw: RequestData): Promise<Result> {
         data: await calculate(input.guest ?? emptyBasket(), input, null),
       };
     const db = serviceClient();
+    if (await isBlocked(client, user.id))
+      throw new CartError("Account blocked.");
     const owner_id = user.id;
     const merge_token = input.token;
     for (let attempt = 0; attempt < 3; attempt++) {

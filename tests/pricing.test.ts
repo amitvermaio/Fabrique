@@ -40,6 +40,21 @@ const now = Date.parse(welcome.starts_at);
 const quote = (price: number, overrides: Partial<Offer> = {}) =>
   priceCart([{ ...line, price }], standard, { ...welcome, ...overrides }, now);
 describe("server pricing", () => {
+  it("extracts included tax after discounts without taxing shipping or adding to the amount", () => {
+    const priced = priceCart(
+      [{ ...line, price: 105000 }],
+      { ...standard, tax_bps: 500 },
+      welcome,
+      now,
+    );
+    expect(priced).toMatchObject({
+      includedTax: 4500,
+      discount: 10500,
+      shipping: 9900,
+      total: 104400,
+      tax: 0,
+    });
+  });
   it("charges nothing for an empty bag", () =>
     expect(priceCart([], standard)).toMatchObject({
       shipping: 0,
