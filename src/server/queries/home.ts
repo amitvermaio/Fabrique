@@ -5,6 +5,7 @@ import type { Database } from "@/types/database";
 import { publicConfig } from "@/lib/supabase/config";
 import { serviceClient } from "@/lib/supabase/admin";
 import { rankProducts, sizeOrder, type Product } from "@/lib/catalog";
+import { seedPhoto } from "./seedPhotos";
 
 // Only public campaign terms and aggregate ranks leave the server.
 async function merchandising() {
@@ -88,6 +89,7 @@ export async function getHome() {
       id: row.id,
       name: row.name,
       slug: row.slug,
+      demoPhoto: seedPhoto(row.slug, first),
       description: row.description,
       image: first?.startsWith("https://images.unsplash.com/photo-")
         ? first

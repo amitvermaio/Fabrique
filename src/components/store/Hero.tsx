@@ -81,11 +81,12 @@ export function Hero() {
       className="relative isolate flex min-h-[min(76svh,47rem)] flex-col justify-end overflow-hidden bg-[#cbd7e2] text-ink md:min-h-[clamp(32rem,44vw,56rem)] md:justify-center"
     >
       <Image
-        src="/coast.png"
+        src="/coast.webp"
         alt="A model by the sea wearing a camel trench over an ivory knit"
         fill
         preload
-        sizes="(max-width: 767px) 170vw, 100vw"
+        fetchPriority="high"
+        unoptimized
         className="-z-20 object-cover object-[77%_top] md:object-[56%_top]"
       />
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/75 via-black/45 via-45% to-transparent to-80% md:hidden" />

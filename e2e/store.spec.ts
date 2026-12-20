@@ -39,18 +39,26 @@ test("shop controls persist across visits", async ({ page }) => {
   await expect(page.getByRole("dialog").getByRole("article")).toHaveCount(1);
 });
 
-test("product photos retry once at a smaller size", async ({ page }) => {
+test("seeded photos load locally and retry with a smaller source on failure", async ({
+  page,
+}) => {
+  const card = page.locator("#arrivals article").first();
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.locator("img")).toHaveAttribute("src", /%2Fcatalog%2F/);
+  await card
+    .locator("img")
+    .evaluate((img) => (img as HTMLImageElement).decode());
   await page.route("**/_next/image?*", (route) => {
     const src = new URL(route.request().url()).searchParams.get("url");
-    if (
-      src?.startsWith("https://images.unsplash.com/") &&
-      !src.includes("w=480")
-    )
-      return route.abort();
+    if (src?.startsWith("/catalog/")) return route.abort();
+    if (src?.startsWith("https://images.unsplash.com/"))
+      return route.fulfill({
+        path: "public/catalog/accessories.png",
+        contentType: "image/png",
+      });
     return route.continue();
   });
   await page.reload();
-  const card = page.locator("#arrivals article").first();
   await card.scrollIntoViewIfNeeded();
   await expect(card.locator("img")).toHaveAttribute("src", /w%3D480/);
 });

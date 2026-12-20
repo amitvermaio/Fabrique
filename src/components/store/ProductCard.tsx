@@ -10,6 +10,30 @@ import { useShopping } from "@/store/shopping";
 
 export function ProductPhoto({ product }: { product: Product }) {
   const [attempt, setAttempt] = useState(0);
+  if (product.demoPhoto && attempt === 0) {
+    const { sheet, index } = product.demoPhoto;
+    return (
+      <span className="absolute inset-0 grid place-items-center overflow-hidden bg-[#eae6e1] [container-type:size]">
+        <span className="relative block aspect-[4/5] w-[min(100cqw,80cqh)] overflow-hidden">
+          <span
+            className="absolute h-[200%] w-[500%]"
+            style={{
+              left: -(index % 5) * 100 + "%",
+              top: index >= 5 ? "-100%" : "0%",
+            }}
+          >
+            <Image
+              src={sheet}
+              fill
+              sizes="1600px"
+              alt={product.name}
+              onError={() => setAttempt(1)}
+            />
+          </span>
+        </span>
+      </span>
+    );
+  }
   const photo = product.image ? new URL(product.image) : null;
   if (photo && attempt === 1) {
     photo.searchParams.set("w", "480");
@@ -175,7 +199,7 @@ export function ProductCard({ product: p }: { product: Product }) {
           )}
           <Favorite product={p} />
         </div>
-        <Details product={p} close={() => setOpen(false)} />
+        {open && <Details product={p} close={() => setOpen(false)} />}
       </Dialog.Root>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-1">
         <h3 className="text-sm font-medium sm:text-base">{p.name}</h3>

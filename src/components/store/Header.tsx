@@ -86,7 +86,7 @@ export function Header() {
           <Sun className="hidden dark:block" />
         </Button>
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/account" aria-label="Account">
+          <Link href="/account" aria-label="Account" prefetch={false}>
             <UserRound />
           </Link>
         </Button>

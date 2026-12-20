@@ -10,6 +10,7 @@ export type Product = {
   slug: string;
   description: string;
   image: string | null;
+  demoPhoto?: { sheet: string; index: number };
   variants: Variant[];
   rating: number | null;
   reviewCount: number;

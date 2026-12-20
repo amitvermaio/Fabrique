@@ -1,15 +1,12 @@
 "use client";
-import { motion, useReducedMotion } from "framer-motion";
+import { useAnimate } from "framer-motion/mini";
+import { useEffect } from "react";
 
 export default function Template({ children }: { children: React.ReactNode }) {
-  const reduced = useReducedMotion();
-  return (
-    <motion.div
-      initial={reduced ? false : { opacity: 0.92, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-    >
-      {children}
-    </motion.div>
-  );
+  const [scope, animate] = useAnimate<HTMLDivElement>();
+  useEffect(() => {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      void animate(scope.current, { opacity: [0.92, 1] }, { duration: 0.25 });
+  }, [scope, animate]);
+  return <div ref={scope}>{children}</div>;
 }

@@ -1,3 +1,5 @@
+Superseded by: [0005-catalog-images-performance.md](0005-catalog-images-performance.md) for demo photography and initial rendering
+
 # 0004 — Storefront homepage
 
 - Date: 2026-12-19

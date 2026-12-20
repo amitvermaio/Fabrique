@@ -1,6 +1,6 @@
 "use client";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import type { Product } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "./ProductCard";
@@ -17,6 +17,20 @@ export function ProductShelf({
   note?: string;
 }) {
   const track = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(track.current!);
+    return () => observer.disconnect();
+  }, []);
   function move(direction: number) {
     const row = track.current!;
     const distance =
@@ -65,7 +79,7 @@ export function ProductShelf({
         ref={track}
         className="-m-2 grid snap-x snap-mandatory auto-cols-[calc(50%_-_0.5rem)] grid-flow-col gap-4 overflow-x-auto p-2 [scrollbar-width:none] lg:auto-cols-[calc(25%_-_1.125rem)] lg:gap-6 [&>article]:snap-start"
       >
-        {products.map((p) => (
+        {(near ? products : products.slice(0, 4)).map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}
         {!products.length && <p>No pieces to show yet.</p>}

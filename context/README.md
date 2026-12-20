@@ -8,3 +8,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | 0002 | [Storefront scaffold and full overview](0002-storefront-scaffold.md) | 2026-12-18 | Documents the pnpm setup, source tree, storefront shell, design tokens, tests and deployment. |
 | 0003 | [Supabase commerce and auth](0003-supabase-commerce.md) | 2026-12-18 | Describes the hosted schema, 27 tables, policies, transactional RPCs, seed, generated types and account flows. |
 | 0004 | [Storefront homepage](0004-storefront-home.md) | 2026-12-19 | Explains the cloth shader, Supabase merchandising, product interactions, motion fallbacks and newsletter signup. |
+| 0005 | [Catalog photography and homepage performance](0005-catalog-images-performance.md) | 2026-12-20 | Replaces demo image requests with local catalog sheets and reduces work before the first scroll. |
