@@ -789,6 +789,67 @@ export type Database = {
           },
         ];
       };
+      payment_checks: {
+        Row: {
+          amount: number;
+          checked_at: string;
+          created_at: string;
+          currency: string;
+          dispute: string | null;
+          fee: number | null;
+          fee_currency: string | null;
+          method: string | null;
+          payment_id: string;
+          refunded: number;
+          stripe_status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          checked_at: string;
+          created_at?: string;
+          currency: string;
+          dispute?: string | null;
+          fee?: number | null;
+          fee_currency?: string | null;
+          method?: string | null;
+          payment_id: string;
+          refunded: number;
+          stripe_status: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount?: number;
+          checked_at?: string;
+          created_at?: string;
+          currency?: string;
+          dispute?: string | null;
+          fee?: number | null;
+          fee_currency?: string | null;
+          method?: string | null;
+          payment_id?: string;
+          refunded?: number;
+          stripe_status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_checks_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: true;
+            referencedRelation: "admin_payments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_checks_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: true;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       payments: {
         Row: {
           amount: number;
@@ -1055,6 +1116,101 @@ export type Database = {
           },
         ];
       };
+      refund_mail: {
+        Row: {
+          created_at: string;
+          lease_until: string | null;
+          refund_id: string;
+          sent_at: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          lease_until?: string | null;
+          refund_id: string;
+          sent_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          lease_until?: string | null;
+          refund_id?: string;
+          sent_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "refund_mail_refund_id_fkey";
+            columns: ["refund_id"];
+            isOneToOne: true;
+            referencedRelation: "refunds";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      refund_requests: {
+        Row: {
+          actor: string;
+          amount: number;
+          created_at: string;
+          id: string;
+          payment_id: string;
+          reason: string;
+          restore: boolean;
+          state: string;
+          stripe_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor: string;
+          amount: number;
+          created_at?: string;
+          id: string;
+          payment_id: string;
+          reason: string;
+          restore: boolean;
+          state?: string;
+          stripe_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          actor?: string;
+          amount?: number;
+          created_at?: string;
+          id?: string;
+          payment_id?: string;
+          reason?: string;
+          restore?: boolean;
+          state?: string;
+          stripe_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "refund_requests_actor_fkey";
+            columns: ["actor"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "refund_requests_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: false;
+            referencedRelation: "admin_payments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "refund_requests_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       refunds: {
         Row: {
           amount: number;
@@ -1091,6 +1247,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "refunds_payment_id_currency_fkey";
+            columns: ["payment_id", "currency"];
+            isOneToOne: false;
+            referencedRelation: "admin_payments";
+            referencedColumns: ["id", "currency"];
+          },
           {
             foreignKeyName: "refunds_payment_id_currency_fkey";
             columns: ["payment_id", "currency"];
@@ -1442,7 +1605,43 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      admin_payments: {
+        Row: {
+          amount: number;
+          checked_at: string | null;
+          created_at: string;
+          currency: string;
+          dispute: string | null;
+          fee: number | null;
+          fee_currency: string | null;
+          id: string;
+          method: string | null;
+          order_id: string;
+          pending: boolean | null;
+          reason: string | null;
+          refunded: number;
+          request_amount: number | null;
+          request_id: string | null;
+          request_state: string | null;
+          restore: boolean | null;
+          status: string;
+          stripe_amount: number | null;
+          stripe_currency: string | null;
+          stripe_payment_intent: string;
+          stripe_refunded: number | null;
+          stripe_status: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "payments_order_id_currency_fkey";
+            columns: ["order_id", "currency"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id", "currency"];
+          },
+        ];
+      };
     };
     Functions: {
       abort_checkout: { Args: { oid: string }; Returns: undefined };
@@ -1470,6 +1669,7 @@ export type Database = {
         Args: { action_name: string; subject?: string };
         Returns: undefined;
       };
+      apply_refund_event: { Args: { payload: Json }; Returns: undefined };
       catalog_matches: {
         Args: { term: string };
         Returns: {
@@ -1487,6 +1687,16 @@ export type Database = {
         }[];
       };
       claim_confirmation: { Args: { oid: string }; Returns: boolean };
+      claim_refund_mail: {
+        Args: { oid?: string };
+        Returns: {
+          amount: number;
+          currency: string;
+          order_id: string;
+          recipient: string;
+          rid: string;
+        }[];
+      };
       claim_updates: {
         Args: { shipments?: string[] };
         Returns: {
@@ -1504,6 +1714,17 @@ export type Database = {
       };
       decrement_stock: { Args: { p_order: string }; Returns: boolean };
       default_address: { Args: { aid: string }; Returns: undefined };
+      payment_audit: {
+        Args: { activity: string; pid?: string };
+        Returns: undefined;
+      };
+      payment_summary: {
+        Args: { end_at: string; start_at: string };
+        Returns: {
+          gross: number;
+          returned: number;
+        }[];
+      };
       place_order: {
         Args: {
           p_address: Json;
@@ -1520,6 +1741,16 @@ export type Database = {
         Args: { merge_token: string; owner_id: string };
         Returns: Json;
       };
+      receipt_refunded: { Args: { oid: string }; Returns: number };
+      record_payment_check: {
+        Args: {
+          event_id?: string;
+          event_kind?: string;
+          pid: string;
+          snapshot: Json;
+        };
+        Returns: undefined;
+      };
       request_returns: {
         Args: {
           items: Json;
@@ -1532,6 +1763,17 @@ export type Database = {
         Returns: undefined;
       };
       reserve_checkout: { Args: { payload: Json }; Returns: string };
+      reserve_refund: {
+        Args: {
+          expected: number;
+          pid: string;
+          requested: number;
+          restock: boolean;
+          rid: string;
+          why: string;
+        };
+        Returns: undefined;
+      };
       restore_stock: { Args: { p_order: string }; Returns: boolean };
       review_vote_counts: {
         Args: { product: string };

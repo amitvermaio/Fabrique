@@ -1,3 +1,4 @@
+import { deliverRefunds } from "@/server/refundMail";
 import { deliverUpdates } from "@/server/accountMail";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -13,7 +14,10 @@ export async function POST(request: Request) {
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected))
     return new Response(null, { status: 401 });
   try {
-    const data = await deliverUpdates();
+    const data = {
+      ...(await deliverUpdates()),
+      refunds: await deliverRefunds(),
+    };
     return Response.json({ ok: true, data });
   } catch {
     return Response.json(

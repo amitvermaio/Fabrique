@@ -33,7 +33,12 @@ const charge = z.object({
   amount_refunded: amount,
   payment_intent: id,
 });
-const refund = z.object({ id: z.string().startsWith("re_"), amount });
+const refund = z.object({
+  id: z.string().startsWith("re_"),
+  amount,
+  status: z.enum(["pending", "failed", "cancelled", "succeeded"]).optional(),
+  request_id: z.uuid().optional(),
+});
 export type StripeNotice = {
   event: string;
   type: string;
@@ -48,6 +53,11 @@ export type StripeNotice = {
   refunds?: z.infer<typeof refund>[];
 };
 type Services = {
+  inspect?: (
+    intent: string,
+    event: { id: string; type: string },
+  ) => Promise<void>;
+  refundIntent?: (intent: string) => Promise<unknown>;
   apply: (notice: StripeNotice) => Promise<void>;
   refunds: (charge: string) => Promise<z.infer<typeof refund>[]>;
   intentMetadata: (intent: string) => Promise<unknown>;
@@ -61,6 +71,52 @@ async function notice(
     type,
     data: { object },
   } = data;
+  if (type.startsWith("charge.dispute.") || type === "charge.updated") {
+    if (object.payment_intent)
+      await services.inspect?.(id.parse(object.payment_intent), {
+        id: event,
+        type,
+      });
+    return null;
+  }
+  if (
+    [
+      "refund.created",
+      "refund.updated",
+      "refund.failed",
+      "charge.refund.updated",
+    ].includes(type)
+  ) {
+    if (!object.payment_intent || !object.charge) return null;
+    const intent = id.parse(object.payment_intent);
+    const pi = payment
+      .extend({ metadata: z.unknown() })
+      .parse(await services.refundIntent?.(intent));
+    const tags = metadata.safeParse(pi.metadata);
+    if (!tags.success) return null;
+    if (pi.id !== intent) throw Error("Wrong intent");
+    const refunds = z
+      .array(refund)
+      .min(1)
+      .parse(
+        await services.refunds(
+          z.string().startsWith("ch_").parse(object.charge),
+        ),
+      );
+    if (!refunds.some((r) => r.id === object.id))
+      throw Error("Refund not visible yet");
+    return {
+      event,
+      type,
+      kind: "refund",
+      order: tags.data.order_id,
+      key: tags.data.attempt_key,
+      intent,
+      amount: pi.amount,
+      currency: pi.currency,
+      refunds,
+    };
+  }
   const supported = [
     "checkout.session.completed",
     "checkout.session.expired",
@@ -134,6 +190,13 @@ export async function receiveStripe(
   } catch {
     return 400;
   }
+  return applyProviderEvent(event, services);
+}
+// Called only after signature verification or from the authenticated Stripe events API.
+export async function applyProviderEvent(
+  event: Stripe.Event,
+  services: Services,
+) {
   const data = envelope.safeParse(event);
   if (!data.success) return 400;
   try {

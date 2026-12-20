@@ -1,5 +1,7 @@
 import type { CustomerOrder } from "@/server/queries/account";
-export function canInvoice(order: Pick<CustomerOrder, "payments">) {
+export function canInvoice(order: {
+  payments: { status: string; refunds?: unknown[] }[];
+}) {
   return order.payments.some((p) =>
     ["succeeded", "partially_refunded", "refunded"].includes(p.status),
   );

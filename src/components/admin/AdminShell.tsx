@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   LayoutDashboard,
+  CreditCard,
   Package,
   History,
   SlidersHorizontal,
@@ -22,6 +23,7 @@ import { signOut } from "@/server/actions/auth";
 const links = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/orders", label: "Orders", icon: Package },
+  { href: "/admin/payments", label: "Payments", icon: CreditCard },
   {
     href: "/admin/settings",
     label: "Pricing settings",

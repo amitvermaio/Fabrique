@@ -25,9 +25,7 @@ export default async function OrderPage({
       quantity,
       product_name,
     }));
-  const refunded = order.payments
-    .flatMap((p) => p.refunds)
-    .reduce((n, r) => n + (r.status === "succeeded" ? r.amount : 0), 0);
+  const refunded = order.refunded;
   return (
     <>
       <Link

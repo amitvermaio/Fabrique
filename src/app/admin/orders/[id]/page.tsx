@@ -1,3 +1,4 @@
+import { RefundButton } from "@/components/admin/PaymentControls";
 import { ownerOrder } from "@/server/queries/owner";
 import { money } from "@/lib/catalog";
 import { canInvoice, destination } from "@/lib/order";
@@ -54,8 +55,8 @@ export default async function Order({
           ["succeeded", "partially_refunded"].includes(p.status),
         ) && (
           <p role="status" className="bg-muted p-4">
-            This cancelled order has a captured payment. Review it in Stripe for
-            a refund.
+            This cancelled order has a captured payment. Review the payment
+            below for a refund.
           </p>
         )}
       <div className="grid gap-6 wrap-anywhere xl:grid-cols-[1.6fr_1fr]">
@@ -104,6 +105,11 @@ export default async function Order({
                 <p>
                   {stamp(p.created_at)} · {p.stripe_payment_intent ?? p.id}
                 </p>
+                {o.transactions
+                  .filter((t) => t.id === p.id)
+                  .map((t) => (
+                    <RefundButton key={t.id} payment={t} />
+                  ))}
                 {p.refunds.map((r, i) => (
                   <p key={i}>
                     Refund · {title(r.status)} · {amount(r.amount)}

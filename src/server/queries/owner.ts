@@ -70,7 +70,12 @@ export async function ownerOrder(raw: unknown) {
   const order = await detail(db, parsed.data);
   if (!order || order.total === null) notFound();
   await audited(db, "order.view", order.id);
-  return order;
+  const payments = await db
+    .from("admin_payments")
+    .select("*")
+    .eq("order_id", order.id);
+  if (payments.error) throw payments.error;
+  return { ...order, transactions: payments.data };
 }
 export async function auditPage(page: number) {
   const db = await requireOwner();

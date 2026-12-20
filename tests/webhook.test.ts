@@ -25,7 +25,13 @@ const session = {
   payment_intent: pi.id,
   metadata,
 };
-const services = { apply: vi.fn(), intentMetadata: vi.fn(), refunds: vi.fn() };
+const services = {
+  inspect: vi.fn(),
+  refundIntent: vi.fn(),
+  apply: vi.fn(),
+  intentMetadata: vi.fn(),
+  refunds: vi.fn(),
+};
 function dispatch(type: string, object: object, live = false) {
   const raw = JSON.stringify({
     type,
@@ -132,6 +138,41 @@ describe("Stripe webhook", () => {
       services.apply.mock.calls[1][0],
     );
   });
+  it("checks disputed charges without changing fulfillment", async () => {
+    expect(
+      await dispatch("charge.dispute.created", { payment_intent: pi.id }),
+    ).toBe(200);
+    expect(services.inspect).toHaveBeenCalledWith(pi.id, {
+      id: "evt_fixture",
+      type: "charge.dispute.created",
+    });
+    expect(services.apply).not.toHaveBeenCalled();
+  });
+  it.each(["pending", "failed", "succeeded"])(
+    "uses current Stripe refund state %s",
+    async (status) => {
+      services.refundIntent.mockResolvedValue(pi);
+      const refunds = [
+        {
+          id: "re_test",
+          amount: 250,
+          status,
+          request_id: metadata.attempt_key,
+        },
+      ];
+      services.refunds.mockResolvedValue(refunds);
+      expect(
+        await dispatch("refund.updated", {
+          id: "re_test",
+          charge: "ch_test",
+          payment_intent: pi.id,
+        }),
+      ).toBe(200);
+      expect(services.apply).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: "refund", intent: pi.id, refunds }),
+      );
+    },
+  );
   it("propagates order metadata and fixes the server amount", () => {
     const params = sessionParams({
       id: metadata.order_id,
