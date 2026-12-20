@@ -9,3 +9,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | 0003 | [Supabase commerce and auth](0003-supabase-commerce.md) | 2026-12-18 | Describes the hosted schema, 27 tables, policies, transactional RPCs, seed, generated types and account flows. |
 | 0004 | [Storefront homepage](0004-storefront-home.md) | 2026-12-19 | Explains the cloth shader, Supabase merchandising, product interactions, motion fallbacks and newsletter signup. |
 | 0005 | [Catalog photography and homepage performance](0005-catalog-images-performance.md) | 2026-12-20 | Replaces demo image requests with local catalog sheets and reduces work before the first scroll. |
+| 0006 | [Catalog, search and product details](0006-catalog-and-products.md) | 2026-12-20 | Covers URL filters, search, live variants, direct review, moderated photos, votes and Q&A. |

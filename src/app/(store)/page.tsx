@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { Hero } from "@/components/store/Hero";
-import { ShopPanel } from "@/components/store/ShopPanel";
 import { Collections } from "@/components/store/Collections";
 import { ProductShelf } from "@/components/store/ProductShelf";
 import { Story, Testimonials, Journal } from "@/components/store/Story";
@@ -18,10 +17,6 @@ async function Catalog() {
   );
   return (
     <>
-      <ShopPanel
-        products={products}
-        groups={Object.fromEntries(collections.map((c) => [c.slug, c.name]))}
-      />
       {products.length ? (
         <>
           <Reveal>

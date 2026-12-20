@@ -1,8 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/types/database";
-import { publicConfig } from "@/lib/supabase/config";
+import { publicClient } from "./publicClient";
 import { serviceClient } from "@/lib/supabase/admin";
 import { rankProducts, sizeOrder, type Product } from "@/lib/catalog";
 import { seedPhoto } from "./seedPhotos";
@@ -37,24 +35,34 @@ export async function getHome() {
   "use cache";
   cacheLife("minutes");
   cacheTag("catalog", "home");
-  const { url, key } = publicConfig();
-  const client = createClient<Database>(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const [result, { sold, offer }] = await Promise.all([
-    client
-      .from("products")
-      .select(
-        "id,name,slug,description,product_variants(id,color,size,stock,price,currency,compare_at_price),product_images(url,position),reviews(display_name,rating,body),collection_products(collections(name,slug,description))",
-      )
-      .eq("published", true)
-      .order("created_at", { ascending: false })
-      .order("slug")
-      .limit(100)
-      .abortSignal(AbortSignal.timeout(10000)),
+  const client = publicClient();
+  async function rows() {
+    const fetchPage = (start: number) =>
+      client
+        .from("products")
+        .select(
+          "id,name,slug,brand,created_at,categories(name,slug),description,product_variants(id,color,size,stock,price,currency,compare_at_price),product_images(url,position),reviews(display_name,rating,body),collection_products(collections(name,slug,description))",
+        )
+        .eq("published", true)
+        .order("created_at", { ascending: false })
+        .order("slug")
+        .range(start, start + 499)
+        .abortSignal(AbortSignal.timeout(10000));
+    const first = await fetchPage(0);
+    if (first.error) throw new Error("Catalog unavailable");
+    const data = first.data;
+    while (data.length && data.length % 500 === 0) {
+      const next = await fetchPage(data.length);
+      if (next.error) throw new Error("Catalog unavailable");
+      if (!next.data.length) break;
+      data.push(...next.data);
+    }
+    return data;
+  }
+  const [catalog, { sold, offer }] = await Promise.all([
+    rows(),
     merchandising(),
   ]);
-  if (result.error) throw new Error("Catalog unavailable");
   const collections = new Map<
     string,
     { name: string; slug: string; description: string }
@@ -66,7 +74,7 @@ export async function getHome() {
     rating: number;
   }[] = [];
   const products: Product[] = [];
-  for (const row of result.data) {
+  for (const row of catalog) {
     if (!row.product_variants.length) continue;
     const tags: string[] = [];
     for (const { collections: group } of row.collection_products) {
@@ -89,6 +97,12 @@ export async function getHome() {
       id: row.id,
       name: row.name,
       slug: row.slug,
+      brand: row.brand,
+      created: row.created_at,
+      category: row.categories ?? undefined,
+      images: row.product_images
+        .map((i) => i.url)
+        .filter((url) => url.startsWith("https://images.unsplash.com/photo-")),
       demoPhoto: seedPhoto(row.slug, first),
       description: row.description,
       image: first?.startsWith("https://images.unsplash.com/photo-")

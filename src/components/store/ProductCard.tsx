@@ -1,5 +1,6 @@
 "use client";
 import { useState, type PointerEvent } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Eye, Heart, Star, X } from "lucide-react";
@@ -182,15 +183,21 @@ export function ProductCard({ product: p }: { product: Product }) {
           }
           className="group relative aspect-[4/5] bg-muted motion-safe:transition-transform motion-safe:duration-200"
         >
-          <Dialog.Trigger
-            className="absolute inset-0 w-full"
-            aria-label={`Quick view ${p.name}`}
+          <Link
+            href={"/product/" + p.slug}
+            prefetch={false}
+            className="absolute inset-0"
+            aria-label={p.name}
+            onClick={() => useShopping.getState().open(null)}
           >
             <ProductPhoto product={p} />
-            <span className="absolute right-2 bottom-2 flex size-11 items-center justify-center gap-2 rounded-full bg-background text-sm text-foreground motion-safe:transition-opacity lg:inset-x-3 lg:bottom-3 lg:w-auto lg:rounded-sm lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
-              <Eye size={17} />
-              <span className="hidden lg:inline">Quick view</span>
-            </span>
+          </Link>
+          <Dialog.Trigger
+            aria-label={`Quick view ${p.name}`}
+            className="absolute right-2 bottom-2 flex size-11 items-center justify-center gap-2 rounded-full bg-background text-sm text-foreground motion-safe:transition-opacity lg:inset-x-3 lg:bottom-3 lg:w-auto lg:rounded-sm lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
+          >
+            <Eye size={17} />
+            <span className="hidden lg:inline">Quick view</span>
           </Dialog.Trigger>
           {(!v.stock || v.compare_at_price) && (
             <span className="pointer-events-none absolute top-3 left-2 bg-ink px-2 py-1 text-xs text-white">
@@ -202,7 +209,15 @@ export function ProductCard({ product: p }: { product: Product }) {
         {open && <Details product={p} close={() => setOpen(false)} />}
       </Dialog.Root>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-1">
-        <h3 className="text-sm font-medium sm:text-base">{p.name}</h3>
+        <h3 className="text-sm font-medium sm:text-base">
+          <Link
+            prefetch={false}
+            href={"/product/" + p.slug}
+            onClick={() => useShopping.getState().open(null)}
+          >
+            {p.name}
+          </Link>
+        </h3>
         {p.rating !== null && (
           <span
             className="inline-flex items-center gap-1 text-xs"

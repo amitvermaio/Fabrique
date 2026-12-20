@@ -8,6 +8,10 @@ export type Product = {
   id: string;
   name: string;
   slug: string;
+  brand?: string;
+  created?: string;
+  category?: { name: string; slug: string };
+  images?: string[];
   description: string;
   image: string | null;
   demoPhoto?: { sheet: string; index: number };

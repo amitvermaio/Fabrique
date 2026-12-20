@@ -1,5 +1,6 @@
 "use client";
-import { useState, useRef } from "react";
+import { Suggestions } from "./Suggestions";
+import { useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Minus, Plus } from "lucide-react";
 import { useShopping } from "@/store/shopping";
@@ -70,14 +71,9 @@ export function ShopPanel({
   groups: Record<string, string>;
 }) {
   const { panel, open, saved, collection } = useShopping();
-  const [query, setQuery] = useState("");
+
   const opener = useRef<HTMLElement | null>(null);
   const matches = products.filter((p) => {
-    if (panel === "search")
-      return [p.name, p.description, ...p.variants.map((v) => v.color)]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.toLowerCase().trim());
     if (panel === "saved") return saved.includes(p.id);
     return !collection || p.collections.includes(collection);
   });
@@ -87,7 +83,6 @@ export function ShopPanel({
       onOpenChange={(value) => {
         if (!value) {
           open(null);
-          setQuery("");
         }
       }}
     >
@@ -99,13 +94,27 @@ export function ShopPanel({
               document.activeElement instanceof HTMLElement
                 ? document.activeElement
                 : null;
+            if (panel === "search") {
+              requestAnimationFrame(() =>
+                document
+                  .querySelector<HTMLInputElement>(
+                    '[aria-label="Search products"][aria-controls]',
+                  )
+                  ?.focus(),
+              );
+            }
           }}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
             opener.current?.focus();
           }}
           aria-describedby={undefined}
-          className="fixed inset-y-0 right-0 z-30 w-full max-w-2xl overflow-y-auto bg-background p-gutter sm:p-8"
+          className={
+            "fixed right-0 z-30 w-full max-w-2xl overflow-y-auto bg-background p-gutter sm:p-8 " +
+            (panel === "search"
+              ? "top-0 max-h-[92dvh] sm:top-3 sm:right-4 sm:shadow-xl"
+              : "inset-y-0")
+          }
         >
           <div className="mb-6 flex items-center justify-between">
             <Dialog.Title className="font-display text-4xl">
@@ -125,17 +134,9 @@ export function ShopPanel({
               </Button>
             </Dialog.Close>
           </div>
-          {panel === "search" && (
-            <input
-              aria-label="Search products"
-              type="search"
-              placeholder="Search by name or colour"
-              className="mb-6 h-12 w-full border-b bg-transparent px-2"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          )}
-          {panel === "cart" ? (
+          {panel === "search" ? (
+            <Suggestions />
+          ) : panel === "cart" ? (
             <Cart products={products} />
           ) : matches.length ? (
             <div className="grid grid-cols-2 gap-x-4 gap-y-8">

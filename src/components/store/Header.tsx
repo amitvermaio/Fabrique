@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { useShopping } from "@/store/shopping";
 
 const links = [
+  ["Shop", "/shop"],
   ["New arrivals", "arrivals"],
   ["Collections", "collections"],
   ["Bestsellers", "bestsellers"],
@@ -54,12 +55,12 @@ export function Header() {
       <nav
         id="navigation"
         aria-label="Main"
-        className={`${menu ? "flex" : "hidden"} order-4 w-full flex-col items-start border-t text-sm font-medium lg:order-3 lg:flex lg:w-auto lg:flex-row lg:gap-7 lg:border-0`}
+        className={`${menu ? "flex" : "hidden"} order-4 w-full flex-col items-start border-t text-sm font-medium lg:order-3 lg:flex lg:w-auto lg:flex-row lg:gap-5 lg:border-0`}
       >
         {links.map(([title, id]) => (
           <a
             className="flex min-h-11 items-center underline-offset-4 hover:underline"
-            href={"#" + id}
+            href={id.startsWith("/") ? id : "/#" + id}
             key={id}
             onClick={() => setMenu(false)}
           >

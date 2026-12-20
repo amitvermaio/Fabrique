@@ -11,6 +11,7 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground",
         ghost: "hover:bg-muted",
+        outline: "border border-foreground hover:bg-muted",
         link: "hover:underline underline-offset-4",
       },
       size: { default: "h-11 px-5", icon: "size-11", link: "min-h-11" },

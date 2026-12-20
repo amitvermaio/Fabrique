@@ -958,6 +958,7 @@ export type Database = {
           created_at: string;
           display_name: string;
           id: string;
+          photo_path: string | null;
           product_id: string;
           rating: number;
           updated_at: string;
@@ -971,6 +972,7 @@ export type Database = {
           created_at?: string;
           display_name: string;
           id?: string;
+          photo_path?: string | null;
           product_id: string;
           rating: number;
           updated_at?: string;
@@ -983,6 +985,7 @@ export type Database = {
           created_at?: string;
           display_name?: string;
           id?: string;
+          photo_path?: string | null;
           product_id?: string;
           rating?: number;
           updated_at?: string;
@@ -1162,6 +1165,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      catalog_matches: {
+        Args: { term: string };
+        Returns: {
+          product_id: string;
+          slug: string;
+          title: string;
+        }[];
+      };
       decrement_stock: { Args: { p_order: string }; Returns: boolean };
       place_order: {
         Args: {
@@ -1175,6 +1186,13 @@ export type Database = {
         Returns: string;
       };
       restore_stock: { Args: { p_order: string }; Returns: boolean };
+      review_vote_counts: {
+        Args: { product: string };
+        Returns: {
+          review_id: string;
+          votes: number;
+        }[];
+      };
       search_products: {
         Args: { term: string };
         Returns: {

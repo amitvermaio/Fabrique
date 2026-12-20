@@ -1,3 +1,15 @@
+import { Suspense } from "react";
+import { getHome } from "@/server/queries/home";
+import { ShopPanel } from "@/components/store/ShopPanel";
+async function Panels() {
+  const { products, collections } = await getHome();
+  return (
+    <ShopPanel
+      products={products}
+      groups={Object.fromEntries(collections.map((c) => [c.slug, c.name]))}
+    />
+  );
+}
 import { Header } from "@/components/store/Header";
 import { Footer } from "@/components/store/Footer";
 
@@ -15,6 +27,9 @@ export default function StoreLayout({
       <main id="main" className="flex flex-1 flex-col">
         {children}
       </main>
+      <Suspense fallback={null}>
+        <Panels />
+      </Suspense>
       <Footer />
     </div>
   );
