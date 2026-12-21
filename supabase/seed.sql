@@ -1,4 +1,6 @@
 -- Demonstration prices are INR paise. No Auth users, sessions or verification badges are seeded.
+begin;
+select pg_advisory_xact_lock(hashtext('fabrique-demo-catalog'));
 insert into categories(name,slug) values
  ('Men','men'),('Women','women'),('Kids','kids'),('Accessories','accessories')
 on conflict (slug) do nothing;
@@ -60,21 +62,26 @@ begin
    insert into products(category_id,slug,name,description,published)
    select id,lower(replace(r.title,' ','-')),r.title,r.blurb,true from categories where slug=r.category
    on conflict(slug) do nothing returning id into product;
-   if product is null then continue; end if;
+   if product is null then
+     -- Only repair a partial demo product, never attach rows to an owner-created slug.
+     select p.id into product from products p where p.slug=lower(replace(r.title,' ','-'))
+     and exists(select from product_variants v where v.product_id=p.id and v.sku like 'FAB-'||lpad(r.n::text,3,'0')||'-%');
+     if product is null then continue; end if;
+   end if;
    sizes := case r.category when 'accessories' then array['One size']
      when 'kids' then array['4Y','6Y','8Y','10Y'] else array['XS','S','M','L','XL'] end;
    foreach label in array sizes loop
      insert into product_variants(product_id,size,color,sku,price,compare_at_price,currency,stock)
      values(product,label,r.shade,'FAB-'||lpad(r.n::text,3,'0')||'-'||replace(upper(label),' ',''),
-       r.paise,case when r.n%3=0 then r.paise+50000 end,'INR',5+(r.n*7+length(label))%24);
+       r.paise,case when r.n%3=0 then r.paise+50000 end,'INR',5+(r.n*7+length(label))%24) on conflict do nothing;
    end loop;
    insert into product_images(product_id,url,alt)
-   values(product,'https://images.unsplash.com/photo-'||r.photo||'?auto=format&fit=crop&w=900&q=85',r.title||' in '||r.shade);
+   values(product,'https://images.unsplash.com/photo-'||r.photo||'?auto=format&fit=crop&w=900&q=85',r.title||' in '||r.shade) on conflict(product_id,position) do nothing;
    insert into collection_products(product_id,collection_id)
    select product,id from collections where slug=case
     when r.n in (1,5,7,11,13,14,23,33,34,35) then 'coastal'
-    when r.n%2=0 then 'weekend' else 'everyday' end;
-   if r.n in (1,2,3,7,11,14,21,22,24,31,32,37) then
+    when r.n%2=0 then 'weekend' else 'everyday' end on conflict do nothing;
+   if r.n in (1,2,3,7,11,14,21,22,24,31,32,37) and not exists(select from reviews where product_id=product and user_id is null) then
      insert into reviews(product_id,user_id,display_name,rating,body,approved)
      values(product,null,(array['Mira','Dev','Asha','Riya','Kabir'])[1+r.n%5],4+r.n%2,
      case r.n
@@ -101,3 +108,4 @@ on conflict(code) do nothing;
 insert into shipping_methods(code,name,price,currency,min_days,max_days,free_from) values
  ('standard','Standard delivery',9900,'INR',4,7,199900),('express','Express delivery',19900,'INR',1,3,null)
 on conflict(code) do nothing;
+commit;

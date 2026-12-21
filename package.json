@@ -11,6 +11,11 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
+    "demo:seed": "node scripts/demo.mjs seed",
+    "demo:dev": "node scripts/demo.mjs dev",
+    "demo:test": "node scripts/demo.mjs fixture",
+    "demo:hosted": "node scripts/demo.mjs hosted",
+    "stripe:verify": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/stripe-verify.mjs",
     "format": "prettier --write .",
     "prepare": "husky"
   },

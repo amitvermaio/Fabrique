@@ -16,6 +16,10 @@ test("account navigation and validation work without sending email", async ({
   ).toBeVisible();
   await page.getByText("Back to sign in").click();
   await page.getByRole("link", { name: "Create an account" }).click();
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(
+    page.getByRole("heading", { name: "Create an account" }),
+  ).toBeVisible();
   await page
     .getByRole("textbox", { name: "Email address", exact: true })
     .fill("test@example.org");

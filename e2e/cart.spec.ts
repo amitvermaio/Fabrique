@@ -23,6 +23,14 @@ test("wishlist to cart, promo, shipping, save and restore", async ({
   await page.getByRole("link", { name: "View cart" }).click();
   const summary = page.getByRole("region", { name: "Order summary" });
   await expect(summary.getByText(/qualify/)).toBeVisible({ timeout: 10000 });
+  await page.getByLabel("Coupon code").fill("NOTREAL");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(
+    page.getByText("Coupon not found.", { exact: true }).first(),
+  ).toBeVisible({ timeout: 10000 });
+  await expect(
+    summary.getByText("₹2,499", { exact: true }).first(),
+  ).toBeVisible();
   await page.getByLabel("Coupon code").fill("fabrique20");
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(summary.getByText("FABRIQUE20")).toBeVisible({ timeout: 10000 });
