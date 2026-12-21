@@ -119,8 +119,10 @@ export default async function Page({ params }: Props) {
             />
           </div>
           <div className="min-w-0 lg:py-6">
-            <p className="text-xs tracking-[.2em] uppercase">{p.brand}</p>
-            <h1 className="my-4 font-display text-5xl lg:text-6xl">{p.name}</h1>
+            <p className="text-sm font-medium text-muted-foreground">
+              {p.brand}
+            </p>
+            <h1 className="editorial mt-2 mb-4 lg:text-6xl">{p.name}</h1>
             <a
               href="#reviews"
               className="mb-6 inline-block text-sm underline underline-offset-4"
@@ -169,7 +171,14 @@ export default async function Page({ params }: Props) {
         </div>
       </div>
       <Suspense
-        fallback={<div className="h-60 bg-muted motion-safe:animate-pulse" />}
+        fallback={
+          <p
+            role="status"
+            className="px-gutter py-section text-muted-foreground"
+          >
+            Loading reviews and questions…
+          </p>
+        }
       >
         <Feedback id={p.id} />
       </Suspense>

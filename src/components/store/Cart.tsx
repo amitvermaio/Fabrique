@@ -26,8 +26,21 @@ function Status() {
     );
   if (!ready)
     return (
-      <div role="status" className="h-60 bg-muted motion-safe:animate-pulse">
-        <span className="sr-only">Loading saved pieces</span>
+      <div
+        role="status"
+        className="flex items-center gap-5 py-6 motion-safe:animate-pulse"
+      >
+        <div
+          aria-hidden="true"
+          className="aspect-[4/5] w-1/4 max-w-32 bg-muted"
+        />
+        <div className="grow space-y-3">
+          <span className="text-sm text-muted-foreground">
+            Loading your pieces…
+          </span>
+          <div className="h-4 w-2/3 bg-muted" />
+          <div className="h-4 w-1/3 bg-muted" />
+        </div>
       </div>
     );
   return notice ? (
@@ -38,9 +51,14 @@ function Status() {
 }
 function Empty({ wishlist = false }: { wishlist?: boolean }) {
   return (
-    <div className="py-10 text-center">
-      <p className="mb-6 text-lg">
+    <div className="py-8 text-center">
+      <p className="mb-2 text-lg font-medium">
         {wishlist ? "Your wishlist is empty." : "Your cart is empty."}
+      </p>
+      <p className="mx-auto mb-6 max-w-xs text-sm leading-6 text-muted-foreground">
+        {wishlist
+          ? "Select the heart on a piece to save it here for later."
+          : "Choose a size and colour on a piece you like, then add it to your cart."}
       </p>
       <Button asChild>
         <Link href="/shop" onClick={close}>
@@ -96,7 +114,7 @@ function Lines({ products, later = false }: Props & { later?: boolean }) {
                   {later ? " · Qty " + count : ""}
                 </p>
                 {!later && (
-                  <div className="inline-flex items-center border text-sm">
+                  <div className="inline-flex items-center border border-input text-sm">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -239,7 +257,7 @@ function Summary() {
               toast.success("Coupon applied");
             }
           }}
-          className="flex border bg-background"
+          className="flex border border-input bg-background"
         >
           <input
             name="code"
@@ -384,7 +402,10 @@ export function Wishlist({ products, drawer }: Props) {
               }
             >
               {items.map((p) => (
-                <div key={p.id} className="min-w-0">
+                <div
+                  key={p.id}
+                  className="flex min-w-0 flex-col [&>article]:grow"
+                >
                   <ProductCard product={p} />
                   <Choice p={p} />
                 </div>

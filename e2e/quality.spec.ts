@@ -16,6 +16,9 @@ test("mobile navigation and store pages reflow without horizontal scrolling", as
   await page.getByRole("button", { name: "Essentials only" }).click();
   for (const path of [
     "/",
+    "/shop",
+    "/cart",
+    "/wishlist",
     "/category/men",
     "/product/oxford-cotton-shirt",
     "/checkout",
@@ -38,6 +41,24 @@ test("mobile navigation and store pages reflow without horizontal scrolling", as
         .toBeLessThanOrEqual(1);
     }
   }
+});
+test("keyboard shoppers can reach quick view and return to the product grid", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/shop");
+  await page.getByRole("button", { name: "Essentials only" }).click();
+  const card = page.locator("main article").first();
+  await card.getByRole("link").first().focus();
+  await page.keyboard.press("Tab");
+  const quick = card.getByRole("button", { name: /^Quick view/ });
+  await expect(quick).toBeFocused();
+  await expect(quick).toHaveCSS("opacity", "1");
+  await expect(quick).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(quick).toBeFocused();
 });
 test("production headers and unauthenticated webhook rejection", async ({
   request,

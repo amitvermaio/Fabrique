@@ -70,7 +70,7 @@ export function ProductPhoto({
 }
 function Price({ variant: v }: { variant: Variant }) {
   return (
-    <span className="flex flex-wrap gap-x-2 text-sm">
+    <span className="flex flex-wrap gap-x-2 text-sm font-medium tabular-nums">
       {money(v.price, v.currency)}
       {v.compare_at_price && (
         <s className="text-muted-foreground">
@@ -88,7 +88,7 @@ function Favorite({ product: p }: { product: Product }) {
       aria-pressed={saved}
       aria-label={`Save ${p.name} to wishlist`}
       onClick={() => void toggle(p.id)}
-      className="absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-background/95 text-foreground"
+      className="absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-background/95 text-foreground hover:bg-foreground hover:text-background"
     >
       <Heart size={19} fill={saved ? "currentColor" : "none"} />
     </button>
@@ -129,7 +129,7 @@ function Details({
                   key={v.id}
                   disabled={!v.stock}
                   aria-pressed={v.id === variant.id}
-                  className="min-h-11 border px-3 text-sm aria-pressed:bg-foreground aria-pressed:text-background disabled:line-through"
+                  className="min-h-11 border border-input hover:enabled:border-foreground px-3 text-sm aria-pressed:bg-foreground aria-pressed:text-background disabled:line-through"
                   onClick={() => select(v)}
                 >
                   {v.size} · {v.color}
@@ -188,14 +188,14 @@ export function ProductCard({
   const [open, setOpen] = useState(false);
   const v = p.variants[0];
   return (
-    <article className="min-w-0">
+    <article className="flex min-w-0 flex-col">
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <div
           onPointerMove={tilt}
           onPointerLeave={(e) =>
             e.currentTarget.style.removeProperty("transform")
           }
-          className="group relative aspect-[4/5] bg-muted motion-safe:transition-transform motion-safe:duration-200"
+          className="group relative aspect-[4/5] w-full shrink-0 bg-muted motion-safe:transition-transform motion-safe:duration-200"
         >
           <Link
             href={"/product/" + p.slug}
@@ -208,7 +208,7 @@ export function ProductCard({
           </Link>
           <Dialog.Trigger
             aria-label={`Quick view ${p.name}`}
-            className="absolute right-2 bottom-2 flex size-11 items-center justify-center gap-2 rounded-full bg-background text-sm text-foreground motion-safe:transition-opacity lg:inset-x-3 lg:bottom-3 lg:w-auto lg:rounded-sm lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
+            className="absolute right-2 bottom-2 flex size-11 items-center justify-center gap-2 rounded-full bg-background text-sm text-foreground hover:bg-foreground hover:text-background motion-safe:transition-opacity lg:inset-x-3 lg:bottom-3 lg:w-auto lg:rounded-sm lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
           >
             <Eye size={17} />
             <span className="hidden lg:inline">Quick view</span>
@@ -222,8 +222,8 @@ export function ProductCard({
         </div>
         {open && <Details product={p} close={() => setOpen(false)} />}
       </Dialog.Root>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-1">
-        <h3 className="text-sm font-medium sm:text-base">
+      <div className="mt-3 mb-1 flex grow flex-wrap content-start items-center justify-between gap-1">
+        <h3 className="text-sm font-medium wrap-anywhere hover:underline underline-offset-4 sm:text-base">
           <Link
             prefetch={false}
             href={"/product/" + p.slug}
@@ -248,7 +248,7 @@ export function ProductCard({
           </span>
         )}
       </div>
-      <p className="my-1 text-sm text-muted-foreground">{v.color}</p>
+      <p className="mb-1 text-sm text-muted-foreground">{v.color}</p>
       <Price variant={v} />
       <small className="text-accent">
         {urgency(p.variants.reduce((n, r) => n + r.stock, 0))}

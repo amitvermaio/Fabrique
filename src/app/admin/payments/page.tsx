@@ -23,7 +23,7 @@ export default async function Payments({
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-5xl">Payments</h1>
+        <h1 className="page-title">Payments</h1>
         <Button asChild variant="outline">
           <a href={"/admin/payments/export?" + query} download>
             <Download />
@@ -43,7 +43,7 @@ export default async function Payments({
             <Link
               key={days}
               prefetch={false}
-              className="rounded px-4 py-2 aria-[current]:bg-background"
+              className="rounded px-4 py-3 hover:underline underline-offset-4 aria-[current]:bg-background"
               aria-current={
                 !f.from && !f.to && days === f.days ? "page" : undefined
               }
@@ -94,7 +94,7 @@ export default async function Payments({
             href={
               url + paymentParams({ ...f, view, page: 1, status: undefined })
             }
-            className="py-3 text-muted-foreground aria-[current]:border-b-2 aria-[current]:border-accent aria-[current]:text-foreground"
+            className="py-3 text-muted-foreground hover:text-foreground aria-[current]:border-b-2 aria-[current]:border-accent aria-[current]:text-foreground"
             aria-current={view === f.view ? "page" : undefined}
           >
             {["All payments", "Failed & disputed", "Reconciliation"][i]}
@@ -104,7 +104,7 @@ export default async function Payments({
       <form
         action="/admin/payments"
         key={query}
-        className="grid grid-cols-2 items-end gap-3 text-xs sm:grid-cols-3 xl:grid-cols-6 [&_input]:mt-1 [&_input]:h-11 [&_input]:w-full [&_input]:rounded [&_input]:border [&_input]:px-2 [&_input]:text-sm"
+        className="grid grid-cols-1 min-[440px]:grid-cols-2 items-end gap-3 text-xs sm:grid-cols-3 xl:grid-cols-6 [&_input]:mt-1 [&_input]:h-11 [&_input]:w-full [&_input]:rounded [&_input]:border [&_input]:px-2 [&_input]:text-sm"
       >
         <input type="hidden" name="view" value={f.view} />
         <input type="hidden" name="days" value={f.days} />

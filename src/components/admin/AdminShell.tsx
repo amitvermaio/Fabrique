@@ -106,6 +106,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
   return (
     <div className="min-h-dvh text-sm lg:grid lg:grid-cols-[230px_minmax(0,1fr)]">
+      <a
+        href="#studio"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-background focus:p-4"
+      >
+        Skip to content
+      </a>
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r p-5 lg:flex">
         <Link
           prefetch={false}
@@ -113,7 +119,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           className="px-3 pt-3 font-display text-4xl"
         >
           Fabrique
-          <span className="mt-2 block font-sans text-[10px] uppercase tracking-[.28em] text-muted-foreground">
+          <span className="mt-2 block font-sans text-sm font-medium text-muted-foreground">
             Owner studio
           </span>
         </Link>
@@ -159,7 +165,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 {navigation(query)}
                 {logout}
                 <Dialog.Close
-                  className="absolute right-5 top-5 p-1"
+                  className="absolute right-3 top-3 p-3 hover:bg-muted"
                   aria-label="Close"
                 >
                   <X />
@@ -176,14 +182,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               className="hidden text-muted-foreground sm:block"
               href="/admin"
             >
-              Studio　 /
+              Studio{" "}
+              <span aria-hidden="true" className="ml-2">
+                /
+              </span>
             </Link>
             {active && (
               <Link prefetch={false} href={active.href}>
                 {active.label}
               </Link>
             )}
-            {orderId && <span>/　{orderId.slice(0, 8)}</span>}
+            {orderId && <span>/ {orderId.slice(0, 8)}</span>}
           </nav>
           <Button
             variant="ghost"
@@ -208,7 +217,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <Sun className="hidden dark:block" />
           </Button>
         </header>
-        <main className="mx-auto max-w-[1500px] space-y-7 px-4 py-8 sm:px-8 xl:p-12">
+        <main
+          id="studio"
+          tabIndex={-1}
+          className="mx-auto max-w-[1500px] space-y-7 px-4 py-8 sm:px-8 xl:p-12"
+        >
           {children}
         </main>
       </div>

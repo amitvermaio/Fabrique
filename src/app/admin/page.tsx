@@ -10,7 +10,7 @@ export default async function Overview({ searchParams }: PageProps<"/admin">) {
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-display text-5xl">Store overview</h1>
+        <h1 className="page-title">Store overview</h1>
         <nav
           aria-label="Reporting period"
           className="flex rounded-md bg-muted p-1"
@@ -21,14 +21,14 @@ export default async function Overview({ searchParams }: PageProps<"/admin">) {
               key={n}
               href={"/admin?days=" + n}
               aria-current={n === days ? "page" : undefined}
-              className="rounded px-4 py-2 aria-[current]:bg-background aria-[current]:shadow-sm"
+              className="rounded px-4 py-3 hover:underline underline-offset-4 aria-[current]:bg-background aria-[current]:shadow-sm"
             >
               {n} days
             </Link>
           ))}
         </nav>
       </div>
-      <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         {[
           ["Net revenue", money(revenue, "INR")],
           ["Orders", orders],
@@ -39,12 +39,14 @@ export default async function Overview({ searchParams }: PageProps<"/admin">) {
           <div
             key={label}
             className={
-              "rounded-lg p-5 " +
-              (i ? "bg-muted" : "bg-accent text-accent-foreground")
+              "flex flex-col justify-between rounded-md p-4 sm:p-5 " +
+              (i
+                ? "bg-muted"
+                : "col-span-2 bg-accent text-accent-foreground xl:col-span-1")
             }
           >
             <dt>{label}</dt>
-            <dd className="mt-5 text-2xl tracking-tight tabular-nums wrap-anywhere">
+            <dd className="mt-2 text-xl sm:text-2xl tracking-tight tabular-nums wrap-anywhere">
               {value}
             </dd>
           </div>

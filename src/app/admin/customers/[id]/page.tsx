@@ -16,7 +16,7 @@ export default async function Customer({
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-2 wrap-anywhere">
-          <h1 className="font-display text-5xl">{c.full_name || "Customer"}</h1>
+          <h1 className="page-title">{c.full_name || "Customer"}</h1>
           <p>{c.email}</p>
           <p>Joined {stamp(c.created_at)}</p>
         </div>

@@ -93,7 +93,7 @@ export async function Listing({
       (value) => (
         <Link
           prefetch={false}
-          className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm"
+          className="inline-flex items-center gap-2 rounded-full bg-muted hover:underline underline-offset-4 px-4 py-2 text-sm"
           key={key + value}
           href={listingHref(path, {
             ...f,
@@ -249,7 +249,7 @@ export async function Listing({
                   key={i}
                   href={listingHref(path, { ...f, page: i + 1 })}
                   aria-current={results.page === i + 1 ? "page" : undefined}
-                  className="grid size-11 place-items-center border aria-current:bg-foreground aria-current:text-background"
+                  className="grid size-11 place-items-center border border-input hover:border-foreground aria-current:bg-foreground aria-current:text-background"
                 >
                   {i + 1}
                 </Link>

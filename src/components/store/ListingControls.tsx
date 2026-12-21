@@ -11,10 +11,10 @@ export function Sort({ path, filters }: { path: string; filters: Filters }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <label className="flex min-w-0 items-center gap-2 text-sm">
       <span className="sr-only">Sort by</span>
       <select
-        className="h-11 max-w-44 bg-background"
+        className="h-11 min-w-0 max-w-32 sm:max-w-44 bg-background text-sm"
         value={filters.sort}
         disabled={pending}
         onChange={(e) => {
@@ -66,7 +66,7 @@ function Form({ path, filters: f, options }: Props) {
             {options[key].map((value) => (
               <label
                 key={value}
-                className="relative flex min-h-10 min-w-10 cursor-pointer items-center justify-center border px-3 has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2"
+                className="relative flex min-h-10 min-w-10 cursor-pointer items-center justify-center border border-input hover:border-foreground px-3 has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
               >
                 <input
                   type="checkbox"

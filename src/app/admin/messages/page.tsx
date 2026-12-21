@@ -7,7 +7,7 @@ export default async function Page({
   const { rows, page, pages } = await inbox(await searchParams);
   return (
     <>
-      <h1 className="font-display text-5xl">Support inbox</h1>
+      <h1 className="page-title">Support inbox</h1>
       {!rows.length && <p>No messages on this page.</p>}
       {rows.map((r) => (
         <article key={r.id} className="space-y-2 border-t py-6 wrap-anywhere">

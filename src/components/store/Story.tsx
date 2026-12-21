@@ -41,8 +41,7 @@ export function Story() {
     >
       <Scene index={0} />
       <div className="px-gutter py-section">
-        <p className="eyebrow">Our story</p>
-        <h2 className="editorial my-6">It starts with the fabric.</h2>
+        <h2 className="editorial mb-6">It starts with the fabric.</h2>
         <p className="max-w-md leading-8">
           The weight of a trench collar. The way linen softens after a summer of
           wear. At Fabrique, we choose the cloth first, then cut each piece to
@@ -94,7 +93,9 @@ export function Testimonials({
 export function Journal() {
   return (
     <section aria-label="Fabrique gallery">
-      <h2 className="eyebrow mb-5 text-center">Fabrique in focus</h2>
+      <h2 className="mb-6 text-center font-display text-3xl">
+        Fabrique in focus
+      </h2>
       <div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
         {scenes.map((scene, i) => (
           <Scene key={scene} index={i} />

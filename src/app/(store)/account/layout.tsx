@@ -23,7 +23,7 @@ export default async function Layout({
       </div>
       <div className="grid gap-8 border-t pt-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
         <AccountNav />
-        <section className="min-w-0 break-words [&_h2]:mb-6 [&_h2]:font-display [&_h2]:text-4xl">
+        <section className="min-w-0 break-words [&_h2]:mb-6 [&_h2]:font-display [&_h2]:text-3xl sm:[&_h2]:text-4xl">
           {children}
         </section>
       </div>

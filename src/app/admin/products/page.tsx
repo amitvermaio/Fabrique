@@ -83,9 +83,15 @@ export default async function Products({
           label="Import CSV"
           warning="Apply all product and inventory changes in the file?"
         >
-          <label>
+          <label className="block min-w-0 max-w-full">
             Up to 100 products · 850 KB
-            <input type="file" required name="csv" accept=".csv" />
+            <input
+              className="mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:border file:border-input file:px-3 hover:file:bg-muted"
+              type="file"
+              required
+              name="csv"
+              accept=".csv"
+            />
           </label>
         </ManageForm>
       </details>

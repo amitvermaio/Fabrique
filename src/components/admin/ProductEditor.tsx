@@ -115,7 +115,7 @@ export function ProductEditor({ initial, categories }: Props) {
         className="min-w-0 space-y-6 [&_input]:mt-1 [&_input]:w-full [&_input]:rounded [&_input]:border [&_input]:p-3 [&_select]:mt-1 [&_select]:w-full [&_select]:rounded [&_select]:border [&_select]:bg-background [&_select]:p-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-5xl">
+          <h1 className="page-title">
             {initial?.id ? "Edit product" : "New product"}
           </h1>
           <label>

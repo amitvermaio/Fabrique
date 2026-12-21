@@ -28,7 +28,7 @@ export async function OrderDetails({
           : "Thank you for your order";
   return (
     <section className="mx-auto w-full max-w-2xl space-y-6 px-gutter py-section">
-      <p className="text-xs tracking-widest uppercase">
+      <p className="text-sm font-medium text-muted-foreground">
         Order {order.id.slice(0, 8)} · Test mode
       </p>
       <h1 className="editorial">{heading}</h1>

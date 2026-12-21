@@ -13,9 +13,8 @@ export function Help({
   children: React.ReactNode;
 }) {
   return (
-    <article className="mx-auto w-full max-w-3xl px-gutter py-section">
-      <p className="eyebrow text-accent">Fabrique · Client care</p>
-      <h1 className="editorial my-5">{title}</h1>
+    <article className="mx-auto w-full max-w-3xl wrap-anywhere px-gutter py-section">
+      <h1 className="editorial mb-5">{title}</h1>
       <p className="mb-8 border-b pb-8 text-lg text-muted-foreground">
         {description}
       </p>
@@ -23,7 +22,7 @@ export function Help({
         {children}
       </div>
       <Link className="mt-12 inline-flex underline" href="/shop">
-        Explore the collection →
+        Explore the collection
       </Link>
     </article>
   );
@@ -113,8 +112,8 @@ export function Questions() {
         }}
       />
       {faq.map(([q, a]) => (
-        <details key={q} className="border-b pb-4">
-          <summary className="cursor-pointer font-medium">{q}</summary>
+        <details key={q} className="border-b pb-2">
+          <summary className="cursor-pointer py-2 font-medium">{q}</summary>
           <p className="pt-3 text-muted-foreground">{a}</p>
         </details>
       ))}

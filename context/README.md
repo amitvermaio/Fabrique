@@ -19,3 +19,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | 0013 | [Marketplace discovery and customer care](0013-marketplace.md) | 2026-12-21 | Covers purchase recommendations, comparison, optional history, scheduled email, support and public search metadata. |
 | 0014 | [Storefront quality and request safeguards](0014-quality.md) | 2026-12-21 | Compares mobile Lighthouse and bundle results, covers reflow and accessibility, and documents RLS, request quotas, headers and Stripe handling. |
 | 0015 | [Demo accounts, end-to-end purchases and CI](0015-demo-ci.md) | 2026-12-21 | Documents local-only test logins, repeatable seed, signed fixtures, hosted 4242 verification, shipping, refunds and GitHub Actions. |
+| 0016 | [Storefront and studio UI review](0016-ui-review.md) | 2026-12-21 | Records the frontend-design rule, mobile and accessible control fixes, loading and empty states, and browser checks. |

@@ -12,7 +12,7 @@ export async function Footer() {
   return (
     <footer className="border-t px-gutter py-10 text-sm">
       <div className="grid grid-cols-2 gap-8 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-        <div className="col-span-2 space-y-3 lg:col-span-1">
+        <div className="col-span-2 space-y-3 wrap-anywhere lg:col-span-1">
           <span className="font-display text-4xl">{info.name}</span>
           <p>{info.contact}</p>
           {info.support_email && (
@@ -24,13 +24,13 @@ export async function Footer() {
         {groups.map(([title, labels]) => (
           <section key={title}>
             <h2 className="eyebrow mb-3">{title}</h2>
-            <ul className="space-y-3">
+            <ul className="space-y-1">
               {labels.map((label) => (
                 <li key={label}>
                   <Link
                     prefetch={false}
                     href={"/" + label.toLowerCase().replace(" ", "-")}
-                    className="hover:underline"
+                    className="inline-flex min-h-9 items-center underline-offset-4 hover:underline"
                   >
                     {label}
                   </Link>
@@ -45,7 +45,7 @@ export async function Footer() {
           </section>
         ))}
       </div>
-      <div className="mt-10 flex items-center justify-between border-t pt-5">
+      <div className="mt-10 flex flex-wrap gap-3 items-center justify-between border-t pt-5">
         <span>© 2026 {info.name}</span>
         <a
           href="#top"

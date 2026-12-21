@@ -13,7 +13,7 @@ export function CompareToggle({ id, name }: { id: string; name: string }) {
     <div className="mt-2 flex flex-wrap items-center gap-x-3 text-xs">
       <button
         type="button"
-        className="inline-flex min-h-9 items-center gap-1 text-muted-foreground aria-pressed:text-accent"
+        className="inline-flex min-h-11 items-center gap-1 underline-offset-4 hover:underline text-muted-foreground aria-pressed:text-accent"
         aria-label={"Compare " + name}
         aria-pressed={selected}
         onClick={() => {

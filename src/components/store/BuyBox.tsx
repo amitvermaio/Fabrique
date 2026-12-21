@@ -41,7 +41,7 @@ function Delivery({ days }: { days: [number, number] }) {
         <Truck size={18} />
         Delivery estimate
       </label>
-      <div className="mt-3 flex border">
+      <div className="mt-3 flex border border-input">
         <input
           className="h-11 min-w-0 flex-1 px-3"
           id="pin"
@@ -127,7 +127,7 @@ export function BuyBox({
     }
   }
   const option =
-    "min-h-11 min-w-12 border px-4 text-sm aria-pressed:bg-foreground aria-pressed:text-background disabled:line-through";
+    "min-h-11 min-w-12 border border-input hover:enabled:border-foreground enabled:aria-[pressed=false]:hover:bg-muted px-4 text-sm aria-pressed:bg-foreground aria-pressed:text-background disabled:line-through";
   return (
     <div className="space-y-6">
       <div className="flex items-baseline gap-3 text-xl">

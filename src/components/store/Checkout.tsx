@@ -215,7 +215,7 @@ function Review({
                 </div>
               ) : (
                 <form
-                  className="flex border bg-background"
+                  className="flex border border-input bg-background"
                   onSubmit={(e) => {
                     e.preventDefault();
                     const code = couponCode.safeParse(input);

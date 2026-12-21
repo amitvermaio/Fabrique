@@ -71,7 +71,7 @@ export function AuthForm({ initial }: { initial: AuthMode }) {
     "mt-2 h-12 w-full rounded-md border bg-background px-3 text-base";
   return (
     <>
-      <h1 className="mb-8 font-display text-5xl tracking-tight">{heading}</h1>
+      <h1 className="mb-8 page-title">{heading}</h1>
       <form
         noValidate
         className="space-y-5 text-sm"

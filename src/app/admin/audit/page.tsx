@@ -15,7 +15,7 @@ export default async function Audit({
   const { rows, total } = await auditPage(page);
   return (
     <>
-      <h1 className="font-display text-5xl">Audit log</h1>
+      <h1 className="page-title">Audit log</h1>
       <ol className="divide-y border-y">
         {rows.map((r) => (
           <li

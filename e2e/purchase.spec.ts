@@ -52,6 +52,36 @@ async function card(page: Page) {
 }
 
 const mode = process.env.E2E_STRIPE_MODE;
+test("studio controls fit small screens and filters can be cleared", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile || mode !== "fixture", "Local mobile owner check");
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await login(page, "admin");
+  for (const path of [
+    "/admin",
+    "/admin/orders",
+    "/admin/payments",
+    "/admin/products",
+    "/admin/returns?q=empty-test-filter",
+  ]) {
+    await page.goto(path);
+    await expect(page.locator("main h1")).toBeVisible();
+    if (path === "/admin/products")
+      await page.getByText("Bulk CSV import").click();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(320);
+    if (path === "/admin/orders") {
+      const date = page.locator("input[type=date]").first();
+      expect((await date.boundingBox())?.width).toBeGreaterThan(160);
+    }
+  }
+  await page.getByRole("link", { name: "Clear filters" }).click();
+  await expect(page).toHaveURL(/\/admin\/returns$/);
+});
 test("customer purchase, fulfillment and full refund", async ({
   page,
   browser,

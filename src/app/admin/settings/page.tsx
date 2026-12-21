@@ -5,7 +5,7 @@ export default async function Settings() {
   const p = await preferences();
   return (
     <>
-      <h1 className="font-display text-5xl">Store settings</h1>
+      <h1 className="page-title">Store settings</h1>
       <ManageForm
         className="grid! max-w-3xl gap-6! rounded-lg border p-6 sm:grid-cols-2 [&_input]:w-full"
         fields={{ op: "settings" }}

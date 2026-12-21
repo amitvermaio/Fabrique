@@ -124,7 +124,7 @@ export async function PricingSettings({
   if (!data) redirect("/login");
   return (
     <section className="max-w-5xl text-sm">
-      <h1 className="mb-8 font-display text-5xl">
+      <h1 className="mb-8 page-title">
         {section === "shipping" ? "Shipping" : "Coupons"}
       </h1>
       {section === "shipping" ? (

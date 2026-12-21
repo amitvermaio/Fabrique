@@ -39,6 +39,7 @@ export function Pager({
   pages: number;
   href: (p: number) => string;
 }) {
+  if (pages <= 1 && page === 1) return null;
   return (
     <nav
       aria-label="Pagination"

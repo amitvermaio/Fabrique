@@ -35,7 +35,7 @@ export default async function Page() {
           </p>
           <div className="flex justify-between text-sm">
             <strong>{o.total !== null && money(o.total, o.currency)}</strong>
-            <span className="underline">View order →</span>
+            <span className="underline">View order</span>
           </div>
         </Link>
       ))}

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import type { Product } from "@/lib/catalog";
@@ -82,7 +83,14 @@ export function ProductShelf({
         {(near ? products : products.slice(0, 4)).map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}
-        {!products.length && <p>No pieces to show yet.</p>}
+        {!products.length && (
+          <p className="col-span-2 text-muted-foreground">
+            No pieces available here.{" "}
+            <Link className="underline underline-offset-4" href="/shop">
+              Shop all pieces
+            </Link>
+          </p>
+        )}
       </div>
     </section>
   );
