@@ -1,0 +1,66 @@
+.hero {
+  --duration: 6s;
+  --play: paused;
+  background: #cbd7e2;
+  color: #fff;
+  min-height: clamp(34rem, 78svh, 48rem);
+  touch-action: pan-y pinch-zoom;
+}
+.hero[data-running="true"] {
+  --play: running;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 80% 55% at 0 58%, rgb(9 19 28 / 46%), transparent),
+    linear-gradient(
+      to top,
+      rgb(9 19 28 / 84%),
+      rgb(9 19 28 / 55%) 46%,
+      transparent 88%
+    );
+}
+@media (min-width: 48rem) {
+  .hero {
+    min-height: clamp(32rem, 46vw, 57rem);
+    color: #171e25;
+  }
+  .hero::before {
+    background: linear-gradient(
+      90deg,
+      rgb(252 251 248 / 64%),
+      rgb(252 251 248 / 38%) 38%,
+      transparent 64%
+    );
+  }
+}
+@keyframes zoom {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.045;
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zoom,
+  .progress {
+    animation: zoom var(--duration) linear both;
+    animation-play-state: var(--play);
+  }
+  .progress {
+    transform-origin: left;
+    animation-name: fill;
+  }
+}
