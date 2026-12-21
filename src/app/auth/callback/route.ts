@@ -1,3 +1,4 @@
+import { permit } from "@/server/rateLimit";
 import { NextResponse, type NextRequest } from "next/server";
 import { callbackSchema } from "@/schemas/auth";
 import { serverClient } from "@/lib/supabase/server";
@@ -8,7 +9,7 @@ export async function GET(request: NextRequest) {
     Object.fromEntries(request.nextUrl.searchParams),
   );
   let path = "/login?error=callback";
-  if (parsed.success) {
+  if (parsed.success && (await permit("auth"))) {
     try {
       const client = await serverClient();
       const { error } = await client.auth.exchangeCodeForSession(

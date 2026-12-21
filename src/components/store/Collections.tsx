@@ -11,6 +11,7 @@ export function Collections({ groups }: { groups: HomeData["collections"] }) {
       <div className="mb-7 flex flex-wrap items-center justify-between gap-2">
         <h2 className="editorial">Featured collections</h2>
         <Link
+          prefetch={false}
           className="flex min-h-11 items-center gap-2 text-sm underline-offset-4 hover:underline"
           href="/shop"
         >
@@ -23,6 +24,7 @@ export function Collections({ groups }: { groups: HomeData["collections"] }) {
           return (
             group && (
               <Link
+                prefetch={false}
                 key={slug}
                 className="group relative isolate aspect-[4/5] overflow-hidden bg-ink text-left text-white"
                 href={"/collections/" + slug}
@@ -32,7 +34,7 @@ export function Collections({ groups }: { groups: HomeData["collections"] }) {
                     src="/collections.png"
                     alt=""
                     fill
-                    sizes="(max-width:640px) 180vw, 100vw"
+                    sizes="(max-width:640px) 110vw, 85vw"
                     className="object-cover"
                     style={{ objectPosition: index * 50 + "% center" }}
                   />

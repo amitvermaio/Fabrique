@@ -1,3 +1,7 @@
+vi.mock("@/server/rateLimit", () => ({
+  permit: async () => true,
+  slowDown: "Wait",
+}));
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { authenticate } from "@/server/actions/auth";
 

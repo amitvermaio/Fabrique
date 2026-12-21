@@ -1,7 +1,7 @@
 import { JsonLd } from "@/components/store/JsonLd";
 import { absolute, pageMeta } from "@/lib/seo";
 import { storeInfo } from "@/server/queries/storeInfo";
-import { shippingMethods } from "@/server/queries/product";
+import { deliveryDisplay } from "@/server/queries/product";
 import { RecentProducts } from "@/components/store/RecentProducts";
 import { Suspense } from "react";
 import { Hero } from "@/components/store/Hero";
@@ -20,7 +20,7 @@ export const metadata = pageMeta(
   "Discover Fabrique’s seasonal clothing, accessories and collections.",
 );
 async function Catalog() {
-  const [info, rates] = await Promise.all([storeInfo(), shippingMethods()]);
+  const [info, rates] = await Promise.all([storeInfo(), deliveryDisplay()]);
   const rate = rates.find((r) => r.code === "standard");
   const { products, collections, testimonials, offer, ranking } =
     await getHome();
@@ -56,7 +56,7 @@ async function Catalog() {
               products={products.slice(0, 12)}
             />
           </Reveal>
-          <RecentProducts products={products} />
+          <RecentProducts />
           {offer?.percent_off && (
             <aside className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 bg-ink px-gutter py-10 text-center text-white">
               <p className="font-display text-4xl">

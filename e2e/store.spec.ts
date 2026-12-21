@@ -74,7 +74,7 @@ test("navigation, search and newsletter validation", async ({
   await page.getByRole("navigation").getByText("New arrivals").click();
   await expect(page).toHaveURL(/#arrivals$/);
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await page.getByRole("searchbox").fill("trench");
+  await page.getByRole("combobox", { name: "Search products" }).fill("trench");
   await expect(
     page.getByRole("dialog").getByText("Coastal Trench Coat"),
   ).toBeVisible();

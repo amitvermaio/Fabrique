@@ -1,5 +1,6 @@
 import { z } from "zod";
-const id = z.uuid();
+export const guestToken = z.uuid();
+const id = guestToken;
 const quantities = z
   .record(id, z.int().min(1).max(99))
   .refine((q) => Object.keys(q).length <= 100);
@@ -47,12 +48,4 @@ export const request = z.object({
 export type Action = z.infer<typeof action>;
 export type Basket = z.infer<typeof basket>;
 export type RequestData = z.infer<typeof request>;
-export function emptyBasket(): Basket {
-  return {
-    quantities: {},
-    later: {},
-    saved: [],
-    method: "standard",
-    code: null,
-  };
-}
+export { emptyBasket } from "@/lib/emptyBasket";

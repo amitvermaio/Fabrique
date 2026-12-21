@@ -4,21 +4,23 @@ import { useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useShopping } from "@/store/shopping";
-import { type Product } from "@/lib/catalog";
+import { useCatalog } from "@/hooks/useCatalog";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "./ProductCard";
-import { Cart, Wishlist } from "./Cart";
-export function ShopPanel({
-  products,
-  groups,
-}: {
-  products: Product[];
-  groups: Record<string, string>;
-}) {
+import dynamic from "next/dynamic";
+const pending = () => <p role="status">Loading your pieces…</p>;
+const Cart = dynamic(() => import("./Cart").then((m) => m.Cart), {
+  loading: pending,
+});
+const Wishlist = dynamic(() => import("./Cart").then((m) => m.Wishlist), {
+  loading: pending,
+});
+export function ShopPanel({ groups }: { groups: Record<string, string> }) {
   const { panel, open, collection } = useShopping();
 
   const opener = useRef<HTMLElement | null>(null);
-  const matches = products.filter((p) => {
+  const { products, error, retry } = useCatalog(!!panel && panel !== "search");
+  const matches = (products ?? []).filter((p) => {
     return !collection || p.collections.includes(collection);
   });
   return (
@@ -80,6 +82,12 @@ export function ShopPanel({
           </div>
           {panel === "search" ? (
             <Suggestions />
+          ) : error ? (
+            <div role="alert">
+              Unable to load pieces. <Button onClick={retry}>Retry</Button>
+            </div>
+          ) : !products ? (
+            pending()
           ) : panel === "cart" ? (
             <Cart products={products} drawer />
           ) : panel === "saved" ? (

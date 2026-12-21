@@ -1,4 +1,5 @@
 "use server";
+import { permit, slowDown } from "@/server/rateLimit";
 import { serviceClient } from "@/lib/supabase/admin";
 import { newsletterEmail } from "@/schemas/newsletter";
 
@@ -7,6 +8,8 @@ export async function subscribe(input: unknown) {
   if (!parsed.success)
     return { ok: false, error: "Enter a valid email address." } as const;
   try {
+    if (!(await permit("newsletter")))
+      return { ok: false, error: slowDown } as const;
     const { error } = await serviceClient()
       .from("newsletter_subscribers")
       .insert({ email: parsed.data });

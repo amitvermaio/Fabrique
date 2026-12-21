@@ -35,12 +35,12 @@ export function ShippingFields({ profile }: { profile: Profile }) {
     formState: { errors },
   } = useFormContext<ShippingForm>();
   return (
-    <fieldset className="space-y-5 text-sm">
+    <fieldset className="min-w-0 space-y-5 text-sm">
       <legend className="mb-5 font-display text-4xl">Delivery address</legend>
       {!profile.viewer && (
         <p>
           Checking out as a guest.{" "}
-          <Link className="underline" href="/login">
+          <Link prefetch={false} className="underline" href="/login">
             Sign in for saved addresses
           </Link>
         </p>

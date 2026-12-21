@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useShopping } from "@/store/shopping";
 import { money, type Product, type Variant } from "@/lib/catalog";
-import { pinSchema } from "@/schemas/catalog";
+
 import { CompareToggle } from "./CompareToggle";
 import { urgency } from "@/lib/discovery";
 import { deliveryDate, deliveryWindow } from "@/lib/delivery";
@@ -18,11 +18,12 @@ function Delivery({ days }: { days: [number, number] }) {
   return (
     <form
       className="border-y py-5 text-sm"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        const pin = pinSchema.safeParse(
-          new FormData(e.currentTarget).get("pin"),
-        );
+        const value = new FormData(e.currentTarget).get("pin");
+        const schema = await import("@/schemas/catalog").catch(() => null);
+        if (!schema) return set("Delivery check unavailable. Retry shortly.");
+        const pin = schema.pinSchema.safeParse(value);
         if (!pin.success) return set(pin.error.issues[0].message);
         const [min, max] = deliveryWindow(pin.data, ...days);
         set(

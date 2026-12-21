@@ -184,6 +184,16 @@ export async function receiveStripe(
   services: Services,
 ) {
   if (!signature || !secret) return 400;
+  const timestamp = signature
+    .split(",")
+    .find((part) => part.startsWith("t="))
+    ?.slice(2);
+  if (
+    !timestamp ||
+    !/^\d{1,12}$/.test(timestamp) ||
+    Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp)) > 300
+  )
+    return 400;
   let event: Stripe.Event;
   try {
     event = Stripe.webhooks.constructEvent(raw, signature, secret);

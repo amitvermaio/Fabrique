@@ -1,4 +1,5 @@
 "use server";
+import { permit, slowDown } from "@/server/rateLimit";
 import { cookies } from "next/headers";
 import {
   checkoutSchema,
@@ -21,6 +22,7 @@ export async function preview(raw: Selection): Promise<Result<CheckoutQuote>> {
   const parsed = selectionSchema.safeParse(raw);
   if (!parsed.success) return fail(parsed.error.issues[0].message);
   try {
+    if (parsed.data.code && !(await permit("coupon"))) return fail(slowDown);
     const { user } = await identity();
     return {
       ok: true,
@@ -52,6 +54,7 @@ export async function beginCheckout(
     );
   let oid: string | undefined;
   try {
+    if (s.code && !(await permit("coupon"))) return fail(slowDown);
     const { db, user } = await identity();
     if (viewer !== (user?.id ?? null))
       return fail("Your session changed. Reload checkout.");

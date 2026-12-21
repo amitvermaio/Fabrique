@@ -188,3 +188,20 @@ describe("Stripe webhook", () => {
     expect(params.success_url).toContain("/order/success?order=");
   });
 });
+
+it("rejects signed timestamps beyond either end of the five-minute window", async () => {
+  const payload = JSON.stringify({
+    id: "evt_fixture",
+    type: "payment_intent.succeeded",
+    livemode: false,
+    data: { object: pi },
+  });
+  for (const delta of [-600, 600]) {
+    const header = Stripe.webhooks.generateTestHeaderString({
+      payload,
+      secret,
+      timestamp: Math.floor(Date.now() / 1000) + delta,
+    });
+    expect(await receiveStripe(payload, header, secret, services)).toBe(400);
+  }
+});

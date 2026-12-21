@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
-import { newsletterEmail } from "@/schemas/newsletter";
+
 import { subscribe } from "@/server/actions/newsletter";
 
 export function Newsletter({ code }: { code?: string }) {
@@ -28,6 +28,12 @@ export function Newsletter({ code }: { code?: string }) {
         onSubmit={async (event) => {
           event.preventDefault();
           const form = event.currentTarget;
+          const schema = await import("@/schemas/newsletter").catch(() => null);
+          if (!schema) {
+            setMessage("Could not load the form. Please reload and try again.");
+            return;
+          }
+          const { newsletterEmail } = schema;
           const parsed = newsletterEmail.safeParse(
             new FormData(form).get("email"),
           );

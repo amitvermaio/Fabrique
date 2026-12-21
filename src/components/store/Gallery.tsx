@@ -70,7 +70,7 @@ export function Gallery({
             aria-label="Zoom image"
             className="relative block aspect-[4/5] w-full cursor-zoom-in bg-muted"
           >
-            <ProductPhoto key={current} product={selected} />
+            <ProductPhoto lead key={current} product={selected} />
             <span className="absolute right-4 bottom-4 rounded-full bg-background p-3">
               <ZoomIn size={18} />
             </span>

@@ -19,6 +19,8 @@ export async function refreshSession(request: NextRequest) {
   )
     return protectedPage ? login() : NextResponse.next();
 
+  if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-")))
+    return protectedPage ? login() : NextResponse.next();
   const { url, key } = publicConfig();
   let response = NextResponse.next({ request });
   const client = createServerClient<Database>(url, key, {

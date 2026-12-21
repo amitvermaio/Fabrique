@@ -2,6 +2,48 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  poweredByHeader: false,
+  htmlLimitedBots: /.*/,
+  async headers() {
+    const origin = process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
+      : "";
+    const dev = process.env.NODE_ENV === "development";
+    const policy = [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "frame-ancestors 'none'",
+      "form-action 'self' https://checkout.stripe.com",
+      "script-src 'self' 'unsafe-inline'" + (dev ? " 'unsafe-eval'" : ""),
+      "script-src-attr 'none'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://images.unsplash.com " + origin,
+      "font-src 'self' data:",
+      "worker-src 'self' blob:",
+      "connect-src 'self' blob: data: " +
+        origin +
+        " " +
+        origin.replace("https:", "wss:") +
+        (dev ? " ws: wss:" : ""),
+    ].join("; ");
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: policy },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=()",
+          },
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+        ],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       ...(process.env.NEXT_PUBLIC_SUPABASE_URL

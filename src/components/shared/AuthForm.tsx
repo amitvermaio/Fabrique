@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ const labels = {
   reset: ["Choose a password", "Update password"],
 };
 export function AuthForm({ initial }: { initial: AuthMode }) {
+  const prefix = initial + useId();
   const params = useSearchParams();
   const [mode, setMode] = useState(initial);
   const [notice, setNotice] = useState(
@@ -78,18 +79,18 @@ export function AuthForm({ initial }: { initial: AuthMode }) {
       >
         {mode !== "reset" && (
           <div>
-            <label htmlFor="email">Email address</label>
+            <label htmlFor={prefix + "-email"}>Email address</label>
             <input
               {...register("email")}
-              id="email"
+              id={prefix + "-email"}
               type="email"
               required
               autoComplete="email"
               aria-invalid={!!errors.email}
-              aria-describedby="email-error"
+              aria-describedby={prefix + "-email-error"}
               className={fieldStyle}
             />
-            <p id="email-error" role="alert">
+            <p id={prefix + "-email-error"} role="alert">
               {errors.email?.message}
             </p>
           </div>
@@ -97,7 +98,7 @@ export function AuthForm({ initial }: { initial: AuthMode }) {
         {(mode === "login" || mode === "register" || mode === "reset") && (
           <div>
             <div className="flex justify-between">
-              <label htmlFor="password">
+              <label htmlFor={prefix + "-password"}>
                 {mode === "reset" ? "New password" : "Password"}
               </label>
               {mode === "login" && (
@@ -109,16 +110,16 @@ export function AuthForm({ initial }: { initial: AuthMode }) {
             <input
               {...register("password")}
               required
-              id="password"
+              id={prefix + "-password"}
               type="password"
               autoComplete={
                 mode === "login" ? "current-password" : "new-password"
               }
               aria-invalid={!!errors.password}
-              aria-describedby="password-error"
+              aria-describedby={prefix + "-password-error"}
               className={fieldStyle}
             />
-            <p id="password-error" role="alert">
+            <p id={prefix + "-password-error"} role="alert">
               {errors.password?.message}
             </p>
           </div>

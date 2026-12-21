@@ -29,6 +29,13 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${body.variable} ${display.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(["yes","no"].includes(localStorage.getItem("fabrique-personalisation")))document.documentElement.dataset.historyChoice="set"}catch{}`,
+          }}
+        />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

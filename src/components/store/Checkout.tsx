@@ -21,17 +21,29 @@ import { ShippingFields, defaults } from "./ShippingFields";
 type Props = { profile: Profile; variant?: string };
 export function Checkout({ profile, variant }: Props) {
   const { ready, quantities, code, method, error } = useShopping();
+  if (!variant && error)
+    return (
+      <section className="p-gutter" role="alert">
+        <h1 className="editorial">Unable to refresh your bag</h1>
+        <p>{error}</p>
+        <Button
+          onClick={() => void useShopping.getState().send({ type: "refresh" })}
+        >
+          Retry
+        </Button>
+      </section>
+    );
   if (!variant && !ready)
     return (
       <p role="status" className="p-gutter">
-        {error ?? "Loading your cart…"}
+        Loading your cart…
       </p>
     );
   if (!variant && !Object.keys(quantities).length)
     return (
       <section className="p-gutter text-center">
         <h1 className="editorial mb-5">Your cart is empty.</h1>
-        <Link href="/shop" className="underline">
+        <Link prefetch={false} href="/shop" className="underline">
           Shop all
         </Link>
       </section>
@@ -106,7 +118,8 @@ function Review({
         selection,
         form: values,
         viewer: profile.viewer,
-        token: profile.viewer || selection.direct ? null : guestCartToken(),
+        token:
+          profile.viewer || selection.direct ? null : await guestCartToken(),
       });
       if (result.ok) window.location.assign(result.data);
       else {
@@ -114,6 +127,7 @@ function Review({
         toast.error(result.error);
       }
     } catch {
+      toast.error("Could not start payment. Please try again.");
       setMessage("Could not start payment. Please try again.");
     }
   });
@@ -124,18 +138,18 @@ function Review({
     <div className="mx-auto w-full max-w-6xl px-gutter py-12">
       <div className="mb-10 flex items-center justify-between gap-3">
         <h1 className="editorial">Checkout</h1>
-        <Link className="text-sm underline" href="/cart">
+        <Link prefetch={false} className="text-sm underline" href="/cart">
           View cart
         </Link>
       </div>
       <div className="grid items-start gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
         <FormProvider {...form}>
-          <form id="shipping" onSubmit={pay} noValidate>
+          <form className="min-w-0" id="shipping" onSubmit={pay} noValidate>
             <ShippingFields profile={profile} />
           </form>
         </FormProvider>
         <section
-          className="space-y-5 bg-muted/60 p-5 text-sm sm:p-8"
+          className="min-h-96 min-w-0 space-y-5 bg-muted/60 p-5 text-sm sm:p-8"
           aria-busy={locked}
         >
           <h2 className="font-display text-4xl">Order review</h2>
@@ -145,7 +159,10 @@ function Review({
                 {data.lines.map((line, i) => (
                   <li key={line.id} className="flex justify-between gap-3 py-3">
                     <div>
-                      <Link href={"/product/" + line.products.slug}>
+                      <Link
+                        prefetch={false}
+                        href={"/product/" + line.products.slug}
+                      >
                         {line.products.name}
                       </Link>
                       <p className="mt-1 text-muted-foreground">

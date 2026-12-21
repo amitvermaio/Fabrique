@@ -1,4 +1,5 @@
 "use server";
+import { permit, slowDown } from "@/server/rateLimit";
 import { isBlocked } from "@/server/queries/admin";
 import { serverClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/lib/supabase/admin";
@@ -114,6 +115,11 @@ export async function shopping(raw: RequestData): Promise<Result> {
   if (!parsed.success)
     return { ok: false, error: parsed.error.issues[0].message };
   const input = parsed.data;
+  if (
+    (input.action.type === "coupon" ? input.action.code : input.guest?.code) &&
+    !(await permit("coupon"))
+  )
+    return { ok: false, error: slowDown };
   try {
     const client = await serverClient();
     const {

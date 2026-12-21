@@ -1,4 +1,5 @@
 "use server";
+import { permit, slowDown } from "@/server/rateLimit";
 import { z } from "zod";
 import { serviceClient } from "@/lib/supabase/admin";
 import { contact } from "@/schemas/contact";
@@ -9,6 +10,8 @@ export async function sendMessage(form: FormData): Promise<Result> {
     return { ok: false, error: parsed.error.issues[0].message };
   const { name, email, body } = parsed.data;
   try {
+    if (!(await permit("contact")))
+      return { ok: false, error: slowDown } as const;
     const db = serviceClient();
     const recent = await db
       .from("contact_messages")

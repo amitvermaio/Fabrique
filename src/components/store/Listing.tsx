@@ -1,3 +1,4 @@
+import { permit, slowDown } from "@/server/rateLimit";
 import { JsonLd } from "./JsonLd";
 import { absolute } from "@/lib/seo";
 import Link from "next/link";
@@ -51,6 +52,16 @@ export async function Listing({
         : true,
   );
   if (f.q) {
+    if (!(await permit("search")))
+      return (
+        <section className="p-gutter">
+          <h1 className="editorial">Search paused</h1>
+          <p role="alert">{slowDown}</p>
+          <Link prefetch={false} href="/shop" className="underline">
+            Browse the shop
+          </Link>
+        </section>
+      );
     const lookup = new Map(items.map((p) => [p.id, p]));
     items = (await matches(f.q)).flatMap(
       (hit) => lookup.get(hit.product_id) ?? [],
@@ -81,6 +92,7 @@ export async function Listing({
     return (Array.isArray(current) ? current : current ? [current] : []).map(
       (value) => (
         <Link
+          prefetch={false}
           className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm"
           key={key + value}
           href={listingHref(path, {
@@ -153,6 +165,7 @@ export async function Listing({
               ...(kind === "collections" ? collections : categories),
             ].map((g) => (
               <Link
+                prefetch={false}
                 key={g.slug}
                 href={
                   g.slug
@@ -187,15 +200,20 @@ export async function Listing({
           {chips.length > 0 && (
             <div className="mb-6 flex flex-wrap items-center gap-2">
               {chips}
-              <Link className="p-2 text-sm underline" href={clear}>
+              <Link
+                prefetch={false}
+                className="p-2 text-sm underline"
+                href={clear}
+              >
                 Clear all
               </Link>
             </div>
           )}
           {results.total ? (
             <div className="grid grid-cols-2 gap-x-4 gap-y-9 xl:grid-cols-3">
-              {results.items.map((p) => (
-                <ProductCard key={p.id} product={p} />
+              <h2 className="sr-only">Products</h2>
+              {results.items.map((p, i) => (
+                <ProductCard lead={i === 0} key={p.id} product={p} />
               ))}
             </div>
           ) : (
@@ -210,11 +228,13 @@ export async function Listing({
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-5 underline underline-offset-4">
                 {["Linen", "Denim", "Cotton"].map((q) => (
-                  <Link key={q} href={"/search?q=" + q}>
+                  <Link prefetch={false} key={q} href={"/search?q=" + q}>
                     {q}
                   </Link>
                 ))}
-                <Link href="/shop">Shop all</Link>
+                <Link prefetch={false} href="/shop">
+                  Shop all
+                </Link>
               </div>
             </section>
           )}
@@ -225,6 +245,7 @@ export async function Listing({
             >
               {Array.from({ length: results.pages }, (_, i) => (
                 <Link
+                  prefetch={false}
                   key={i}
                   href={listingHref(path, { ...f, page: i + 1 })}
                   aria-current={results.page === i + 1 ? "page" : undefined}

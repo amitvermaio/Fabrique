@@ -1,4 +1,5 @@
 "use server";
+import { permit, slowDown } from "@/server/rateLimit";
 import { redirect } from "next/navigation";
 import { authSchema } from "@/schemas/auth";
 import { serverClient } from "@/lib/supabase/server";
@@ -21,6 +22,7 @@ export async function authenticate(raw: unknown): Promise<AuthResult> {
   const parsed = authSchema.safeParse(raw);
   if (!parsed.success) return failure("Check the details and try again.");
   const input = parsed.data;
+  if (!(await permit("auth"))) return failure(slowDown);
   try {
     const client = await serverClient();
     const site = process.env.NEXT_PUBLIC_SITE_URL;

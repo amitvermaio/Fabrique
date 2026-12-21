@@ -61,11 +61,17 @@ export function Hero() {
       setVisible(entry.isIntersecting),
     );
     observer.observe(el);
-    const timer = setTimeout(check, 650);
+    const timer = setTimeout(() => {
+      if ("requestIdleCallback" in window)
+        idle = window.requestIdleCallback(check, { timeout: 2000 });
+      else check();
+    }, 900);
+    let idle: number | undefined;
     policy.addEventListener("change", check);
     return () => {
       observer.disconnect();
       clearTimeout(timer);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
       policy.removeEventListener("change", check);
     };
   }, []);

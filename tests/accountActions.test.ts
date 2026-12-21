@@ -1,3 +1,7 @@
+vi.mock("@/server/rateLimit", () => ({
+  permit: async () => true,
+  slowDown: "Wait",
+}));
 vi.mock("@/server/queries/storeInfo", () => ({
   replyAddress: async () => undefined,
 }));

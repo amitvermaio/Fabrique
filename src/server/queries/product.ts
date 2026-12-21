@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { storeInfo } from "./storeInfo";
 import "server-only";
 import { cache } from "react";
@@ -31,4 +32,12 @@ export async function shippingMethods() {
   if (error) throw new Error("Shipping unavailable");
   const info = await storeInfo();
   return data.map((r) => ({ ...r, tax_bps: info.tax_bps }));
+}
+
+// Display only. Cart and checkout always read live shipping rules.
+export async function deliveryDisplay() {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+  return shippingMethods();
 }

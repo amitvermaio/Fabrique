@@ -18,20 +18,20 @@ export function CookiePreferences() {
   }
   return (
     <>
-      {loaded && (!consent || open) && (
+      {(!loaded || !consent || open) && (
         <aside
           aria-label="Cookie preferences"
           className={
             (open
               ? "fixed inset-x-3 bottom-3 z-30 rounded-lg shadow-lg "
-              : "") +
+              : "history-prompt ") +
             "mx-auto max-w-4xl border bg-background p-3 text-sm sm:flex sm:items-center sm:gap-4"
           }
         >
           <p className="mb-3 sm:mb-0">
             We use cookies for sign-in and checkout. Allow browsing history on
             this device for recently viewed pieces and recommendations?{" "}
-            <Link className="underline" href="/privacy">
+            <Link prefetch={false} className="underline" href="/privacy">
               Privacy
             </Link>
           </p>

@@ -1,4 +1,5 @@
 "use server";
+import { permit, slowDown } from "@/server/rateLimit";
 import { revalidatePath } from "next/cache";
 import { identity } from "@/server/queries/checkout";
 import { publicClient } from "@/server/queries/publicClient";
@@ -24,6 +25,7 @@ export async function editAccount(form: FormData): Promise<AccountResult> {
       break;
     }
     case "password": {
+      if (!(await permit("auth"))) return fail(slowDown);
       if (!user.email) return fail("Use password recovery to continue.");
       const verify = publicClient().auth;
       const credentials = await verify.signInWithPassword({

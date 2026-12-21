@@ -17,3 +17,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | 0011 | [Payments, refunds and Stripe reconciliation](0011-admin-payments.md) | 2026-12-20 | Documents the ledger, staff refund requests, webhook settlement, stock options, payment checks and refund mail. |
 | 0012 | [Catalog, inventory and store management](0012-store-management.md) | 2026-12-20 | Covers product media, CSV, inventory, customers, moderation, return refunds, coupons, shipping and included tax. |
 | 0013 | [Marketplace discovery and customer care](0013-marketplace.md) | 2026-12-21 | Covers purchase recommendations, comparison, optional history, scheduled email, support and public search metadata. |
+| 0014 | [Storefront quality and request safeguards](0014-quality.md) | 2026-12-21 | Compares mobile Lighthouse and bundle results, covers reflow and accessibility, and documents RLS, request quotas, headers and Stripe handling. |

@@ -1,8 +1,8 @@
 "use client";
 import { create } from "zustand";
 import { toast } from "sonner";
-import { z } from "zod";
-import { basket, emptyBasket, type Action, type Basket } from "@/schemas/cart";
+import { emptyBasket } from "@/lib/emptyBasket";
+import type { Action, Basket } from "@/schemas/cart";
 import { shopping, type ShoppingData } from "@/server/actions/shopping";
 
 export type Panel = "search" | "saved" | "cart" | "catalog" | null;
@@ -19,13 +19,14 @@ type Shopping = Basket &
   };
 const key = "fabrique-shopping-v1";
 let memory: { state: Basket; token: string } | null = null;
-function loadGuest() {
+async function loadGuest() {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return (memory = null);
     const stored = JSON.parse(raw);
+    const { basket, guestToken } = await import("@/schemas/cart");
     const state = basket.parse(stored.state);
-    const id = z.uuid().safeParse(stored.token);
+    const id = guestToken.safeParse(stored.token);
     if (!id.success) return saveGuest(state);
     return (memory = { state, token: id.data });
   } catch {
@@ -41,8 +42,8 @@ function saveGuest(state: Basket) {
   }
   return memory;
 }
-function clearGuest(token?: string) {
-  if (!token || loadGuest()?.token !== token) return;
+async function clearGuest(token?: string) {
+  if (!token || (await loadGuest())?.token !== token) return;
   memory = null;
   try {
     localStorage.removeItem(key);
@@ -51,8 +52,8 @@ function clearGuest(token?: string) {
   }
 }
 let queue = Promise.resolve(false);
-export function guestCartToken() {
-  return loadGuest()?.token ?? null;
+export async function guestCartToken() {
+  return (await loadGuest())?.token ?? null;
 }
 let generation = 0;
 export const useShopping = create<Shopping>((set, get) => ({
@@ -82,7 +83,8 @@ export const useShopping = create<Shopping>((set, get) => ({
     const scope = generation;
     async function run() {
       if (scope !== generation) return false;
-      const guest = loadGuest();
+      const guest = await loadGuest();
+      if (scope !== generation) return false;
       const viewer = get().viewer;
       set({ busy: true, error: null, notice: null });
       try {
@@ -95,8 +97,10 @@ export const useShopping = create<Shopping>((set, get) => ({
         if (scope !== generation) return false;
         if (!result.ok) throw Error(result.error);
         const { basket: next, ...data } = result.data;
-        if (data.viewer) clearGuest(guest?.token);
-        else if (
+        if (data.viewer) {
+          await clearGuest(guest?.token);
+          if (scope !== generation) return false;
+        } else if (
           action.type !== "refresh" ||
           (guest && JSON.stringify(guest.state) !== JSON.stringify(next))
         )

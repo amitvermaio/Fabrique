@@ -31,11 +31,11 @@ test("typo search, history and recovery", async ({ page }) => {
     .getByRole("banner")
     .getByRole("button", { name: "Search", exact: true });
   await search.click();
-  await page.getByRole("searchbox").fill("oxfrd");
+  await page.getByRole("combobox", { name: "Search products" }).fill("oxfrd");
   await expect(
     page.getByRole("option", { name: "Oxford Cotton Shirt" }),
   ).toBeVisible({ timeout: 10000 });
-  await page.getByRole("searchbox").press("Enter");
+  await page.getByRole("combobox", { name: "Search products" }).press("Enter");
   await expect(
     page.getByRole("heading", { name: "Oxford Cotton Shirt" }),
   ).toBeVisible();

@@ -16,8 +16,13 @@ test("account navigation and validation work without sending email", async ({
   ).toBeVisible();
   await page.getByText("Back to sign in").click();
   await page.getByRole("link", { name: "Create an account" }).click();
-  await page.getByLabel("Email address").fill("test@example.org");
-  await page.getByLabel("Password", { exact: true }).fill("short");
+  await page
+    .getByRole("textbox", { name: "Email address", exact: true })
+    .fill("test@example.org");
+  await page
+    .getByLabel("Password", { exact: true })
+    .filter({ visible: true })
+    .fill("short");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
 });

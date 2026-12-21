@@ -5,7 +5,7 @@ import { join } from "node:path";
 import Link from "next/link";
 import { Suspense } from "react";
 import type { Product } from "@/lib/catalog";
-import { productBySlug, shippingMethods } from "@/server/queries/product";
+import { productBySlug, deliveryDisplay } from "@/server/queries/product";
 import { community } from "@/server/queries/community";
 import { getHome } from "@/server/queries/home";
 import { Community } from "@/components/store/Community";
@@ -51,16 +51,8 @@ async function Feedback({ id }: { id: string }) {
 }
 export default async function Page({ params }: Props) {
   const p = await productBySlug((await params).slug);
-  const [{ products }, methods, { frequent, also }] = await Promise.all([
-    getHome(),
-    shippingMethods().catch(() => []),
-    pairings(p.id).catch(() => ({ frequent: [], also: [] })),
-  ]);
+  const methods = await deliveryDisplay().catch(() => []);
   const method = methods.find((m) => m.code === "standard") ?? methods[0];
-  const related = products
-    .filter((x) => ![...frequent, ...also].some((y) => y.id === x.id))
-    .filter((x) => x.id !== p.id && x.category?.slug === p.category?.slug)
-    .slice(0, 8);
   const { url, image } = links(p);
   const schema = {
     "@context": "https://schema.org",
@@ -100,12 +92,14 @@ export default async function Page({ params }: Props) {
           className="flex gap-3 py-6 text-sm text-muted-foreground"
           aria-label="Breadcrumb"
         >
-          <Link href="/shop">Shop</Link>
+          <Link prefetch={false} href="/shop">
+            Shop
+          </Link>
           {p.category && (
             <>
               {" "}
               /{" "}
-              <Link href={"/category/" + p.category.slug}>
+              <Link prefetch={false} href={"/category/" + p.category.slug}>
                 {p.category.name}
               </Link>
             </>
@@ -179,6 +173,26 @@ export default async function Page({ params }: Props) {
       >
         <Feedback id={p.id} />
       </Suspense>
+      <Suspense fallback={null}>
+        <Suggestions p={p} />
+      </Suspense>{" "}
+      <RecentProducts key={p.id} id={p.id} />
+    </>
+  );
+}
+
+async function Suggestions({ p }: { p: Product }) {
+  const [{ products }, { frequent, also }] = await Promise.all([
+    getHome(),
+    pairings(p.id).catch(() => ({ frequent: [], also: [] })),
+  ]);
+  const related = products
+    .filter((x) => ![...frequent, ...also].some((y) => y.id === x.id))
+    .filter((x) => x.id !== p.id && x.category?.slug === p.category?.slug)
+    .slice(0, 8);
+  return (
+    <>
+      {" "}
       {frequent.length > 0 && (
         <ProductShelf
           id="together"
@@ -200,7 +214,6 @@ export default async function Page({ params }: Props) {
           title="You may also like"
         />
       )}
-      <RecentProducts key={p.id} products={products} id={p.id} />
     </>
   );
 }

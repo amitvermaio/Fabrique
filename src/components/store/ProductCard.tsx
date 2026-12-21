@@ -11,7 +11,13 @@ import { Button } from "@/components/ui/button";
 import { money, type Product, type Variant } from "@/lib/catalog";
 import { useShopping } from "@/store/shopping";
 
-export function ProductPhoto({ product }: { product: Product }) {
+export function ProductPhoto({
+  product,
+  lead = false,
+}: {
+  product: Product;
+  lead?: boolean;
+}) {
   const [attempt, setAttempt] = useState(0);
   if (product.demoPhoto && attempt === 0) {
     const { sheet, index } = product.demoPhoto;
@@ -28,7 +34,9 @@ export function ProductPhoto({ product }: { product: Product }) {
             <Image
               src={sheet}
               fill
-              sizes="1600px"
+              sizes="(max-width: 767px) 650px, 1100px"
+              preload={lead}
+              fetchPriority={lead ? "high" : undefined}
               alt={product.name}
               onError={() => setAttempt(1)}
             />
@@ -49,6 +57,8 @@ export function ProductPhoto({ product }: { product: Product }) {
   ) : (
     <Image
       key={attempt}
+      preload={lead}
+      fetchPriority={lead ? "high" : undefined}
       src={photo.href}
       alt={product.name}
       fill
@@ -168,7 +178,13 @@ function tilt(event: PointerEvent<HTMLDivElement>) {
     y = (event.clientY - box.top) / box.height - 0.5;
   el.style.transform = `perspective(900px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg)`;
 }
-export function ProductCard({ product: p }: { product: Product }) {
+export function ProductCard({
+  product: p,
+  lead = false,
+}: {
+  product: Product;
+  lead?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const v = p.variants[0];
   return (
@@ -188,7 +204,7 @@ export function ProductCard({ product: p }: { product: Product }) {
             aria-label={p.name}
             onClick={() => useShopping.getState().open(null)}
           >
-            <ProductPhoto product={p} />
+            <ProductPhoto product={p} lead={lead} />
           </Link>
           <Dialog.Trigger
             aria-label={`Quick view ${p.name}`}

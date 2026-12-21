@@ -1387,6 +1387,28 @@ export type Database = {
           },
         ];
       };
+      request_limits: {
+        Row: {
+          bucket: string;
+          expires_at: string;
+          hits: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bucket: string;
+          expires_at: string;
+          hits: number;
+          updated_at?: string;
+        };
+        Update: {
+          bucket?: string;
+          expires_at?: string;
+          hits?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       returns: {
         Row: {
           created_at: string;
@@ -2040,6 +2062,14 @@ export type Database = {
         }[];
       };
       subscribe_stock: { Args: { variant: string }; Returns: undefined };
+      take_request: {
+        Args: {
+          bucket_key: string;
+          ceiling_count: number;
+          window_seconds: number;
+        };
+        Returns: boolean;
+      };
       write_shopping: {
         Args: {
           expected: number;

@@ -63,6 +63,10 @@ export function Suggestions() {
           "/api/search?q=" + encodeURIComponent(query),
           { signal: controller.signal },
         );
+        if (response.status === 429) {
+          if (!controller.signal.aborted) setState("limited");
+          return;
+        }
         if (!response.ok) throw Error();
         const items: Hit[] = await response.json();
         if (!controller.signal.aborted) {
@@ -102,6 +106,8 @@ export function Suggestions() {
       <div className="flex border-b border-foreground">
         <input
           type="search"
+          role="combobox"
+          aria-expanded={hits.length > 0}
           aria-label="Search products"
           aria-controls="suggestions"
           aria-autocomplete="list"
@@ -133,15 +139,22 @@ export function Suggestions() {
       <div role="status" className="mt-4 text-sm text-muted-foreground">
         {state === "loading"
           ? "Searching…"
-          : state === "error"
-            ? "Suggestions unavailable. Press Enter to search."
-            : state === "done" && !hits.length
-              ? "No results. Try one of these searches."
-              : query.length === 1
-                ? "Enter another character."
-                : ""}
+          : state === "limited"
+            ? "Too many searches. Please wait a minute."
+            : state === "error"
+              ? "Suggestions unavailable. Press Enter to search."
+              : state === "done" && !hits.length
+                ? "No results. Try one of these searches."
+                : query.length === 1
+                  ? "Enter another character."
+                  : ""}
       </div>
-      <ul id="suggestions" role="listbox" aria-label="Product suggestions">
+      <ul
+        id="suggestions"
+        hidden={!hits.length}
+        role="listbox"
+        aria-label="Product suggestions"
+      >
         {hits.map((hit, i) => (
           <li
             key={hit.slug}
@@ -151,6 +164,7 @@ export function Suggestions() {
             className="aria-selected:bg-muted"
           >
             <Link
+              tabIndex={-1}
               href={"/product/" + hit.slug}
               onClick={close}
               className="flex justify-between border-b p-4"

@@ -15,7 +15,12 @@ export async function POST(req: Request) {
   if (
     !origin.success ||
     new URL(origin.data).host !== req.headers.get("host") ||
-    Number(req.headers.get("content-length")) > 10500000
+    !z
+      .string()
+      .regex(/^\d{1,8}$/)
+      .transform(Number)
+      .pipe(z.int().positive().max(10500000))
+      .safeParse(req.headers.get("content-length")).success
   )
     return Response.json(
       { ok: false, error: "Check upload origin and file size." },

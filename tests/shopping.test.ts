@@ -1,3 +1,7 @@
+vi.mock("@/server/rateLimit", () => ({
+  permit: async () => true,
+  slowDown: "Wait",
+}));
 vi.mock("@/server/queries/admin", () => ({ isBlocked: async () => false }));
 import { vi, it, expect, beforeEach } from "vitest";
 import { shopping } from "@/server/actions/shopping";

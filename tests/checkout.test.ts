@@ -1,3 +1,7 @@
+vi.mock("@/server/rateLimit", () => ({
+  permit: async () => true,
+  slowDown: "Wait",
+}));
 import { vi, it, expect, beforeEach, afterEach } from "vitest";
 import { beginCheckout } from "@/server/actions/checkout";
 import { confirmOrder } from "@/server/confirmation";

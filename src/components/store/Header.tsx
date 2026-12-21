@@ -30,6 +30,14 @@ export function Header({ name }: { name: string }) {
   return (
     <header
       id="top"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && menu) {
+          setMenu(false);
+          e.currentTarget
+            .querySelector<HTMLButtonElement>('[aria-controls="navigation"]')
+            ?.focus();
+        }
+      }}
       className="flex flex-wrap items-center justify-between gap-y-2 px-gutter py-3 lg:py-4"
     >
       <Button
@@ -45,7 +53,7 @@ export function Header({ name }: { name: string }) {
       </Button>
       <Link
         href="/"
-        className="order-2 mr-auto font-display text-3xl tracking-[-0.045em] lg:mr-12 lg:text-[2.65rem]"
+        className="order-2 mr-auto max-[340px]:text-2xl font-display text-3xl tracking-[-0.045em] lg:mr-12 lg:text-[2.65rem]"
       >
         {name}
       </Link>
@@ -65,7 +73,7 @@ export function Header({ name }: { name: string }) {
           </a>
         ))}
       </nav>
-      <div className="order-3 -mr-2 flex sm:gap-1 lg:order-4 lg:ml-auto max-[360px]:[&_button]:w-9 max-[360px]:[&_a]:w-9">
+      <div className="order-3 -mr-2 flex sm:gap-1 lg:order-4 lg:ml-auto max-[390px]:[&_button]:w-9 max-[390px]:[&_a]:w-9">
         <Button
           variant="ghost"
           size="icon"

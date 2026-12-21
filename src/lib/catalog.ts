@@ -23,11 +23,15 @@ export type Product = {
   reviewCount: number;
   collections: string[];
 };
+const formats = new Map<string, Intl.NumberFormat>();
 export function money(minor: number, currency: string) {
-  const formatter = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency,
-  });
+  const formatter =
+    formats.get(currency) ??
+    new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency,
+    });
+  formats.set(currency, formatter);
   const digits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
   return formatter.format(minor / 10 ** digits).replace(/\.00$/, "");
 }
