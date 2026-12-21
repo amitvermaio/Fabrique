@@ -1,3 +1,5 @@
+import { JsonLd } from "./JsonLd";
+import { absolute } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { X } from "lucide-react";
@@ -103,6 +105,21 @@ export async function Listing({
   });
   return (
     <div className="px-gutter pb-section">
+      {kind !== "search" && (
+        <JsonLd
+          value={{
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            name: heading,
+            itemListElement: results.items.map((p, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              url: absolute("/product/" + p.slug),
+              name: p.name,
+            })),
+          }}
+        />
+      )}
       <header className="border-t py-9 text-center">
         <h1 className="editorial break-words">{heading}</h1>
         {kind === "search" ? (

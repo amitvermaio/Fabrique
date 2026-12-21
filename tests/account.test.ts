@@ -31,6 +31,7 @@ describe("customer controls", () => {
       action: "preferences",
       return_alerts: true,
       stock_alerts: false,
+      cart_alerts: false,
       delivery_alerts: false,
     });
   });

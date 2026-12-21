@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { useShopping } from "@/store/shopping";
 import { money, type Product, type Variant } from "@/lib/catalog";
 import { pinSchema } from "@/schemas/catalog";
-import { deliveryWindow } from "@/lib/delivery";
+import { CompareToggle } from "./CompareToggle";
+import { urgency } from "@/lib/discovery";
+import { deliveryDate, deliveryWindow } from "@/lib/delivery";
 import { Modal } from "./Modal";
 import { StockAlert } from "./StockAlert";
 
@@ -23,7 +25,15 @@ function Delivery({ days }: { days: [number, number] }) {
         );
         if (!pin.success) return set(pin.error.issues[0].message);
         const [min, max] = deliveryWindow(pin.data, ...days);
-        set("Estimated delivery in " + min + "–" + max + " business days");
+        set(
+          "Estimated delivery " +
+            deliveryDate(min, max, new Date()) +
+            " · " +
+            min +
+            "–" +
+            max +
+            " business days",
+        );
       }}
     >
       <label className="flex items-center gap-2" htmlFor="pin">
@@ -127,6 +137,7 @@ export function BuyBox({
           </s>
         )}
       </div>
+      <CompareToggle name={p.name} id={p.id} />
       <p className="leading-7 text-muted-foreground">{p.description}</p>
       <fieldset disabled={busy}>
         <legend className="mb-3 text-sm font-medium">Colour</legend>
@@ -231,11 +242,19 @@ export function BuyBox({
             ))}
         </fieldset>
         <p role="status" className="mt-3 text-sm">
-          {offline
-            ? "Live stock unavailable"
-            : v.stock
-              ? v.stock + " in stock"
-              : "Sold out"}
+          {offline ? (
+            "Live stock unavailable"
+          ) : v.stock ? (
+            urgency(v.stock) ? (
+              <strong className="rounded bg-accent px-3 py-1 text-accent-foreground">
+                {urgency(v.stock)}
+              </strong>
+            ) : (
+              v.stock + " in stock"
+            )
+          ) : (
+            "Sold out"
+          )}
         </p>
         {!v.stock && !offline && <StockAlert key={v.id} id={v.id} />}
       </div>

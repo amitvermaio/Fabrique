@@ -1,3 +1,5 @@
+import { pairings } from "@/server/queries/discovery";
+import { money } from "@/lib/catalog";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Link from "next/link";
@@ -49,12 +51,14 @@ async function Feedback({ id }: { id: string }) {
 }
 export default async function Page({ params }: Props) {
   const p = await productBySlug((await params).slug);
-  const [{ products }, methods] = await Promise.all([
+  const [{ products }, methods, { frequent, also }] = await Promise.all([
     getHome(),
     shippingMethods().catch(() => []),
+    pairings(p.id).catch(() => ({ frequent: [], also: [] })),
   ]);
   const method = methods.find((m) => m.code === "standard") ?? methods[0];
   const related = products
+    .filter((x) => ![...frequent, ...also].some((y) => y.id === x.id))
     .filter((x) => x.id !== p.id && x.category?.slug === p.category?.slug)
     .slice(0, 8);
   const { url, image } = links(p);
@@ -135,6 +139,13 @@ export default async function Page({ params }: Props) {
                   (p.reviewCount === 1 ? " review" : " reviews")
                 : "Be the first to review"}
             </a>
+            {method?.code === "standard" && method.free_from !== null && (
+              <p className="mb-5 rounded bg-muted p-3 text-sm">
+                Free standard delivery on{" "}
+                {money(method.free_from, method.currency)} or more after
+                discounts.
+              </p>
+            )}
             <BuyBox
               key={p.id}
               product={p}
@@ -168,7 +179,27 @@ export default async function Page({ params }: Props) {
       >
         <Feedback id={p.id} />
       </Suspense>
-      <ProductShelf id="related" products={related} title="You may also like" />
+      {frequent.length > 0 && (
+        <ProductShelf
+          id="together"
+          title="Frequently bought together"
+          products={frequent}
+        />
+      )}
+      {also.length > 0 && (
+        <ProductShelf
+          id="also-bought"
+          title="Customers also bought"
+          products={also}
+        />
+      )}
+      {related.length > 0 && (
+        <ProductShelf
+          id="related"
+          products={related}
+          title="You may also like"
+        />
+      )}
       <RecentProducts key={p.id} products={products} id={p.id} />
     </>
   );

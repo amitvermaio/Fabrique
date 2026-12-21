@@ -12,7 +12,7 @@ export async function profile() {
   const { db, user } = await customer();
   const { data, error } = await db
     .from("profiles")
-    .select("full_name,delivery_alerts,return_alerts,stock_alerts")
+    .select("full_name,delivery_alerts,return_alerts,stock_alerts,cart_alerts")
     .eq("id", user.id)
     .single();
   if (error) throw error;

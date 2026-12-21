@@ -1,35 +1,40 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useShopping } from "@/store/shopping";
+import { useDiscovery } from "@/store/discovery";
 import type { Product } from "@/lib/catalog";
+import { suggestions } from "@/lib/discovery";
 import { ProductShelf } from "./ProductShelf";
 export function RecentProducts({
   products,
   id,
 }: {
   products: Product[];
-  id: string;
+  id?: string;
 }) {
-  const [history, set] = useState<string[]>([]);
+  const { consent, recent, visit } = useDiscovery();
+  const saved = useShopping((s) => s.saved);
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      try {
-        const key = "fabrique-recent-products";
-        const previous: unknown = JSON.parse(localStorage.getItem(key) || "[]");
-        const ids = Array.isArray(previous)
-          ? previous
-              .filter((x) => typeof x === "string" && x !== id)
-              .slice(0, 8)
-          : [];
-        set(ids);
-        localStorage.setItem(key, JSON.stringify([id, ...ids]));
-      } catch {
-        /* Browsing also works without storage. */
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [id]);
-  const recent = history.flatMap((x) => products.find((p) => p.id === x) ?? []);
-  return recent.length ? (
-    <ProductShelf id="recent" title="Recently viewed" products={recent} />
-  ) : null;
+    if (id && consent === "yes") visit(id);
+  }, [id, consent, visit]);
+  const history = recent
+    .filter((x) => x !== id)
+    .flatMap((x) => products.find((p) => p.id === x) ?? []);
+  const picks =
+    !id && consent === "yes" ? suggestions(products, recent, saved) : [];
+  return (
+    <>
+      {picks.length > 0 && (
+        <ProductShelf
+          id="recommended"
+          title="Recommended for you"
+          products={picks}
+          note="Inspired by your wishlist and recent views."
+        />
+      )}
+      {history.length > 0 && (
+        <ProductShelf id="recent" title="Recently viewed" products={history} />
+      )}
+    </>
+  );
 }

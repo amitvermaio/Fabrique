@@ -1,3 +1,8 @@
+import { JsonLd } from "@/components/store/JsonLd";
+import { absolute, pageMeta } from "@/lib/seo";
+import { storeInfo } from "@/server/queries/storeInfo";
+import { shippingMethods } from "@/server/queries/product";
+import { RecentProducts } from "@/components/store/RecentProducts";
 import { Suspense } from "react";
 import { Hero } from "@/components/store/Hero";
 import { Collections } from "@/components/store/Collections";
@@ -9,7 +14,14 @@ import { getHome } from "@/server/queries/home";
 import { money } from "@/lib/catalog";
 import Loading from "./loading";
 
+export const metadata = pageMeta(
+  "/",
+  "The Coastal Edit",
+  "Discover Fabrique’s seasonal clothing, accessories and collections.",
+);
 async function Catalog() {
+  const [info, rates] = await Promise.all([storeInfo(), shippingMethods()]);
+  const rate = rates.find((r) => r.code === "standard");
   const { products, collections, testimonials, offer, ranking } =
     await getHome();
   const ranked = ranking.ids.flatMap((id) =>
@@ -17,6 +29,21 @@ async function Catalog() {
   );
   return (
     <>
+      <JsonLd
+        value={{
+          "@context": "https://schema.org",
+          "@type": "OnlineStore",
+          name: info.name,
+          url: absolute("/"),
+          email: info.support_email || undefined,
+        }}
+      />
+      {rate?.free_from != null && (
+        <p className="border-y px-gutter py-4 text-center text-sm">
+          Free standard delivery on orders of{" "}
+          {money(rate.free_from, rate.currency)} or more after discounts
+        </p>
+      )}
       {products.length ? (
         <>
           <Reveal>
@@ -29,6 +56,7 @@ async function Catalog() {
               products={products.slice(0, 12)}
             />
           </Reveal>
+          <RecentProducts products={products} />
           {offer?.percent_off && (
             <aside className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 bg-ink px-gutter py-10 text-center text-white">
               <p className="font-display text-4xl">
@@ -69,7 +97,7 @@ async function Catalog() {
       <Reveal>
         <Journal />
       </Reveal>
-      <Newsletter />
+      <Newsletter code={offer?.code} />
     </>
   );
 }

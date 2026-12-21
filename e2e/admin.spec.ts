@@ -9,6 +9,7 @@ test("owner views, CSV and print require a session", async ({ request }) => {
     "",
     "/payments",
     "/payments/export",
+    "/messages",
     "/products",
     "/products/new",
     "/products/export",

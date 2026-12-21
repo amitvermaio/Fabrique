@@ -4,7 +4,7 @@ test("account navigation and validation work without sending email", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Account" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Account" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.getByRole("button", { name: "Use a magic link" }).click();
   await page.getByRole("button", { name: "Send magic link" }).click();

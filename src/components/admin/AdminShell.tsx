@@ -23,6 +23,7 @@ import {
   Sun,
   Store,
   X,
+  Mail,
   LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -43,6 +44,7 @@ const links = [
   { href: "/admin/reviews", label: "Reviews & Q&A", icon: MessagesSquare },
   { href: "/admin/returns", label: "Returns", icon: Undo2 },
   { href: "/admin/settings", label: "Store settings", icon: SlidersHorizontal },
+  { href: "/admin/messages", label: "Messages", icon: Mail },
   { href: "/admin/audit", label: "Audit log", icon: History },
   { href: "/", label: "Storefront", icon: Store },
 ];

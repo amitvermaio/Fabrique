@@ -1,4 +1,6 @@
 "use client";
+import { CompareToggle } from "./CompareToggle";
+import { urgency } from "@/lib/discovery";
 import { useState, type PointerEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -232,6 +234,10 @@ export function ProductCard({ product: p }: { product: Product }) {
       </div>
       <p className="my-1 text-sm text-muted-foreground">{v.color}</p>
       <Price variant={v} />
+      <small className="text-accent">
+        {urgency(p.variants.reduce((n, r) => n + r.stock, 0))}
+      </small>
+      <CompareToggle id={p.id} name={p.name} />
     </article>
   );
 }

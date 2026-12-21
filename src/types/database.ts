@@ -489,6 +489,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      contact_messages: {
+        Row: {
+          body: string;
+          created_at: string;
+          email: string;
+          id: string;
+          name: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          email: string;
+          id?: string;
+          name: string;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          email?: string;
+          id?: string;
+          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       coupons: {
         Row: {
           active: boolean;
@@ -540,6 +568,71 @@ export type Database = {
           usage_limit?: number | null;
         };
         Relationships: [];
+      };
+      market_mail: {
+        Row: {
+          cart: string | null;
+          created_at: string;
+          id: string;
+          kind: string;
+          lease_until: string | null;
+          purchase: string | null;
+          revision: number | null;
+          sent_at: string | null;
+          stage: string | null;
+          subscriber: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cart?: string | null;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          lease_until?: string | null;
+          purchase?: string | null;
+          revision?: number | null;
+          sent_at?: string | null;
+          stage?: string | null;
+          subscriber?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          cart?: string | null;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          lease_until?: string | null;
+          purchase?: string | null;
+          revision?: number | null;
+          sent_at?: string | null;
+          stage?: string | null;
+          subscriber?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "market_mail_cart_fkey";
+            columns: ["cart"];
+            isOneToOne: false;
+            referencedRelation: "carts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "market_mail_purchase_fkey";
+            columns: ["purchase"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "market_mail_subscriber_fkey";
+            columns: ["subscriber"];
+            isOneToOne: true;
+            referencedRelation: "newsletter_subscribers";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       newsletter_subscribers: {
         Row: {
@@ -1052,6 +1145,7 @@ export type Database = {
         Row: {
           avatar_url: string | null;
           blocked: boolean;
+          cart_alerts: boolean;
           created_at: string;
           delivery_alerts: boolean;
           full_name: string | null;
@@ -1065,6 +1159,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null;
           blocked?: boolean;
+          cart_alerts?: boolean;
           created_at?: string;
           delivery_alerts?: boolean;
           full_name?: string | null;
@@ -1077,6 +1172,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null;
           blocked?: boolean;
+          cart_alerts?: boolean;
           created_at?: string;
           delivery_alerts?: boolean;
           full_name?: string | null;
@@ -1752,6 +1848,16 @@ export type Database = {
         }[];
       };
       claim_confirmation: { Args: { oid: string }; Returns: boolean };
+      claim_market_mail: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          kind: string;
+          mid: string;
+          recipient: string;
+          reference_id: string;
+          stage: string;
+        }[];
+      };
       claim_refund_mail: {
         Args: { oid?: string };
         Returns: {
@@ -1769,6 +1875,23 @@ export type Database = {
           notice_id: string;
           recipient: string;
         }[];
+      };
+      contact_inbox: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          body: string;
+          created_at: string;
+          email: string;
+          id: string;
+          name: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "contact_messages";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
       coupon_usage: {
         Args: { buyer: string; contact: string; promo_id: string };
@@ -1803,6 +1926,14 @@ export type Database = {
         Returns: string;
       };
       process_stripe_event: { Args: { payload: Json }; Returns: undefined };
+      purchase_pairs: {
+        Args: { source_id: string };
+        Returns: {
+          buyers: number;
+          product_id: string;
+          together: number;
+        }[];
+      };
       read_shopping: {
         Args: { merge_token: string; owner_id: string };
         Returns: Json;

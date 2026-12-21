@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { newsletterEmail } from "@/schemas/newsletter";
 import { subscribe } from "@/server/actions/newsletter";
 
-export function Newsletter() {
+export function Newsletter({ code }: { code?: string }) {
   const [message, setMessage] = useState("");
   const [invalid, setInvalid] = useState(false);
   const [pending, setPending] = useState(false);
@@ -14,7 +14,13 @@ export function Newsletter() {
       <div>
         <h2 className="editorial">Letters from Fabrique</h2>
         <p className="mt-3 text-muted-foreground">
-          New collections, styling notes and early access by email.
+          New collections, styling notes and early access by email.{" "}
+          {code && (
+            <>
+              Join for welcome code <strong>{code}</strong>. Offer limits apply.
+            </>
+          )}{" "}
+          Unsubscribe anytime.
         </p>
       </div>
       <form

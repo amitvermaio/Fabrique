@@ -93,6 +93,7 @@ export async function editAccount(form: FormData): Promise<AccountResult> {
           delivery_alerts: v.delivery_alerts,
           return_alerts: v.return_alerts,
           stock_alerts: v.stock_alerts,
+          cart_alerts: v.cart_alerts,
         })
         .eq("id", owner)
         .select("id")

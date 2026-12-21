@@ -1,3 +1,4 @@
+import { deliverMarket } from "@/server/marketMail";
 import { deliverRefunds } from "@/server/refundMail";
 import { deliverUpdates } from "@/server/accountMail";
 import { timingSafeEqual } from "node:crypto";
@@ -17,6 +18,7 @@ export async function POST(request: Request) {
     const data = {
       ...(await deliverUpdates()),
       refunds: await deliverRefunds(),
+      market: await deliverMarket(),
     };
     return Response.json({ ok: true, data });
   } catch {

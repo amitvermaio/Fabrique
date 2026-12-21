@@ -1,3 +1,4 @@
+import { site } from "@/lib/seo";
 import type { Metadata } from "next";
 import { DM_Sans, Libre_Caslon_Display } from "next/font/google";
 import { Providers } from "@/components/shared/Providers";
@@ -11,6 +12,7 @@ const display = Libre_Caslon_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: site,
   title: "Fabrique — The Coastal Edit",
   description:
     "Discover Fabrique’s coastal collection of sculptural outerwear, soft knits and relaxed tailoring.",

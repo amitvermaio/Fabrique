@@ -1,3 +1,4 @@
+import { CookiePreferences } from "@/components/store/CookiePreferences";
 import { storeInfo } from "@/server/queries/storeInfo";
 import { Suspense } from "react";
 import { getHome } from "@/server/queries/home";
@@ -25,6 +26,7 @@ export default async function StoreLayout({
         Skip to content
       </a>
       <Header name={(await storeInfo()).name} />
+      <CookiePreferences />
       <main id="main" className="flex flex-1 flex-col">
         {children}
       </main>

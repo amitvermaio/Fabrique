@@ -19,6 +19,7 @@ export default async function Page() {
             ["delivery_alerts", "Shipping and delivery"],
             ["return_alerts", "Return and refund progress"],
             ["stock_alerts", "Back-in-stock alerts"],
+            ["cart_alerts", "Remind me about items left in my cart by email"],
           ] as const
         ).map(([key, label]) => (
           <label className="flex items-center gap-3" key={key}>

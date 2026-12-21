@@ -25,6 +25,7 @@ export const accountEdit = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("preferences"),
     stock_alerts: checkbox,
+    cart_alerts: checkbox,
     return_alerts: checkbox,
     delivery_alerts: checkbox,
   }),

@@ -22,7 +22,9 @@ export async function deliverUpdates(shipments?: string[]) {
         to: row.recipient,
         subject: row.body.includes(" has shipped.")
           ? "Fabrique · Your order has shipped"
-          : "Fabrique · Account update",
+          : row.body.startsWith("Order ")
+            ? "Fabrique · " + row.body
+            : "Fabrique · Account update",
         text:
           row.body +
           (row.body.includes(" has shipped.")

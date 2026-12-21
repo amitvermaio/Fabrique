@@ -4,9 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Search } from "lucide-react";
 import { useShopping } from "@/store/shopping";
+import { useDiscovery } from "@/store/discovery";
 const key = "fabrique-recent-searches";
+let session: string[] = [];
+function allowed() {
+  return useDiscovery.getState().consent === "yes";
+}
 function history(): string[] {
   try {
+    if (!allowed()) return session;
     const data: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
     return Array.isArray(data)
       ? data.filter((q) => typeof q === "string").slice(0, 6)
@@ -18,6 +24,10 @@ function history(): string[] {
 function remember(query: string) {
   if (query.length < 2) return;
   try {
+    if (!allowed()) {
+      session = [query, ...session.filter((s) => s !== query)].slice(0, 6);
+      return;
+    }
     localStorage.setItem(
       key,
       JSON.stringify(
@@ -166,6 +176,7 @@ export function Suggestions() {
               onClick={() => {
                 update([]);
                 try {
+                  session = [];
                   localStorage.removeItem(key);
                 } catch {}
               }}

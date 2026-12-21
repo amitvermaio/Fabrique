@@ -1,0 +1,20 @@
+name: Deliver scheduled notifications
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency: fabrique-notifications
+jobs:
+  deliver:
+    if: ${{ vars.SITE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Deliver queued mail
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          test -n "$CRON_SECRET"
+          curl --proto '=https' -fsS --max-time 240 -X POST -H "Authorization: Bearer $CRON_SECRET" "${SITE_URL%/}/api/notifications/send"
