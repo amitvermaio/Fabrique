@@ -29,17 +29,26 @@
 }
 
 .light {
-  transform: translateX(-320px) skewX(-23deg);
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sweep .light {
-    animation: sheen 4.8s ease-in-out;
+  .light {
+    display: block;
+    animation: sheen 5s ease-in-out infinite paused;
+  }
+
+  .visible .light {
+    animation-play-state: running;
   }
 }
 
 @keyframes sheen {
-  to {
-    transform: translateX(1160px) skewX(-23deg);
+  from {
+    transform: translate(-55px, -55px) rotate(45deg);
+  }
+  32%,
+  100% {
+    transform: translate(725px, 725px) rotate(45deg);
   }
 }

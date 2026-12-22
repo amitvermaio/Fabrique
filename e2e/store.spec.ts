@@ -173,13 +173,13 @@ test("footer signature respects motion and spans the page", async ({
   if (isMobile) {
     await expect(light).toHaveCSS("animation-name", "none");
   } else {
-    await expect(light).not.toHaveCSS("animation-name", "none");
-    await light.evaluate((node) =>
-      node.getAnimations().forEach((a) => a.finish()),
-    );
+    await expect(light).toHaveCSS("animation-duration", "5s");
+    await expect(light).toHaveCSS("animation-iteration-count", "infinite");
+    await expect(light).toHaveCSS("animation-play-state", "running");
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await expect(signature).not.toBeInViewport();
+    await expect(light).toHaveCSS("animation-play-state", "paused");
     await signature.scrollIntoViewIfNeeded();
-    expect(await light.evaluate((node) => node.getAnimations().length)).toBe(0);
+    await expect(light).toHaveCSS("animation-play-state", "running");
   }
 });

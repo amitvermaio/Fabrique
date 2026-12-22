@@ -14,17 +14,9 @@ export function FooterWordmark() {
   const mark = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = mark.current;
-    if (
-      !node ||
-      !("IntersectionObserver" in window) ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
+    if (!node || !("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        node.classList.add(styles.sweep);
-        observer.disconnect();
-      }
+      node.classList.toggle(styles.visible, entry.isIntersecting);
     });
     observer.observe(node);
     return () => observer.disconnect();
@@ -45,9 +37,11 @@ export function FooterWordmark() {
             <stop offset="1" stopColor="#585a58" />
           </linearGradient>
           <linearGradient id="glint">
-            <stop stopColor="white" stopOpacity="0" />
-            <stop offset=".5" stopColor="white" stopOpacity=".27" />
-            <stop offset="1" stopColor="white" stopOpacity="0" />
+            <stop stopColor="#fff6e6" stopOpacity="0" />
+            <stop offset=".18" stopColor="#fff6e6" stopOpacity=".05" />
+            <stop offset=".5" stopColor="#fff6e6" stopOpacity=".42" />
+            <stop offset=".82" stopColor="#fff6e6" stopOpacity=".05" />
+            <stop offset="1" stopColor="#fff6e6" stopOpacity="0" />
           </linearGradient>
           <clipPath id="signature">
             <text
@@ -65,8 +59,10 @@ export function FooterWordmark() {
           <rect width="1000" height="340" fill="url(#satin)" />
           <rect
             className={styles.light}
-            width="290"
-            height="340"
+            x="-75"
+            y="-800"
+            width="150"
+            height="1600"
             fill="url(#glint)"
           />
         </g>
