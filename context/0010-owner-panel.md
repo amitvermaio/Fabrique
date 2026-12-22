@@ -15,7 +15,7 @@ Fulfillment needs current payment and stock information, a private place for ope
 
 ## Details
 
-- src/app/admin and src/components/admin provide navigation, breadcrumbs, a mobile dialog, Ctrl/Cmd+K page filtering and order search, theme switching, loading and error boundaries, dashboard, orders, detail, audit and settings. Navigation prefetch is disabled on staff links to avoid recording speculative reads.
+- src/app/admin and src/components/admin provide navigation, breadcrumbs, a mobile dialog, Ctrl/Cmd+K page filtering and order search, loading and error boundaries, dashboard, orders, detail, audit and settings. Navigation prefetch is disabled on staff links to avoid recording speculative reads.
 - The existing proxy checks the JWT and profiles.role on /admin and descendants. The layout and server queries independently check the authenticated user and role via adminSession. Each mutation and document handler repeats the check. Service credentials stay in server code.
 - src/server/queries/owner.ts handles Supabase reads. src/schemas/admin.ts validates request data, action commands and analytics. src/lib/admin.ts handles display, metric arithmetic, sorting and CSV quoting. src/server/actions/owner.ts returns typed success or failure, initiates provider work and revalidates views.
 - supabase/migrations/20261220000500_owner_orders.sql was tested in a rollback transaction and applied to the connected database. src/types/database.ts was regenerated. order_notes contains the order, author, private body and timestamps. RLS permits staff reads only. Writes go through admin_change_orders. New indexes support recent orders, payments, audit and note access. product_variants.low_stock_threshold defaults to five.
@@ -36,7 +36,7 @@ Fulfillment needs current payment and stock information, a private place for ope
 
 - Run pnpm lint, pnpm typecheck, pnpm test and pnpm build. Run pnpm e2e with E2E_PRODUCTION=1 after the build. tests/admin.test.ts covers filters, CSV, calculations, role checks, invalid commands and shipping mail failure. e2e/admin.spec.ts checks anonymous redirects including downloads.
 - On a seeded database run supabase/tests/owner_orders.sql between BEGIN and ROLLBACK in a single privileged test session. The fixtures exercise both roles, guest and account shipments, metrics, filtering, failed transitions, private notes, audit entries and repeat cancellation.
-- Sign in with an existing admin account. Switch all date ranges, inspect daily values with arrow keys, try the command palette and theme, filter orders and compare the CSV. Use Stripe test orders for shipment and cancellation. Check customer tracking, stock, the PDFs, audit entries and notification delivery with a test mailbox.
+- Sign in with an existing admin account. Switch all date ranges, inspect daily values with arrow keys, try the command palette, filter orders and compare the CSV. Use Stripe test orders for shipment and cancellation. Check customer tracking, stock, the PDFs, audit entries and notification delivery with a test mailbox.
 
 ## Known limitations / TODO
 

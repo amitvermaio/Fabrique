@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   LayoutDashboard,
@@ -19,8 +18,6 @@ import {
   SlidersHorizontal,
   Menu,
   Search,
-  Moon,
-  Sun,
   Store,
   X,
   Mail,
@@ -50,7 +47,6 @@ const links = [
 ];
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   function show(value: boolean) {
@@ -204,17 +200,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span className="hidden sm:inline">
               Search　<kbd className="rounded border p-1 text-xs">⌘ K</kbd>
             </span>
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Toggle dark mode"
-            onClick={() =>
-              setTheme(resolvedTheme === "dark" ? "light" : "dark")
-            }
-          >
-            <Moon className="dark:hidden" />
-            <Sun className="hidden dark:block" />
           </Button>
         </header>
         <main

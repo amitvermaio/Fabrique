@@ -7,7 +7,7 @@
 
 ## What changed (summary)
 
-The home header overlays four new campaign photographs. The center wordmark stays on the viewport axis while shopping links occupy the left and search, theme, wishlist, account and bag controls occupy the right. Other storefront pages keep a solid header in the document flow.
+The home header overlays four new campaign photographs. The center wordmark stays on the viewport axis while shopping links occupy the left and search, wishlist, account and bag controls occupy the right. Other storefront pages keep a solid header in the document flow.
 
 ## Why
 
@@ -28,7 +28,7 @@ The built-in imagegen tool produced all four images. Sharp encoded 1920 × 1080 
 | Asset | Bytes | Direction and layout |
 | --- | ---: | --- |
 | dusk.webp | 158354 | Left headline over the sea, ivory CTA |
-| still-life.webp | 259218 | Left image and separate butter panel with dark CTA, stacked on phones |
+| still-life.webp | 259218 | Left image and separate butter panel with ink CTA, stacked on phones |
 | blue-hour.webp | 95202 | Right-aligned tailoring story and outlined CTA |
 | courtyard.webp | 205454 | Lower centered festive story and underlined CTA |
 
@@ -41,7 +41,7 @@ The prompt set called for one original horizontal, full-bleed 16:9 editorial pho
 
 ## How it works (flow)
 
-The selected route segment determines whether the header overlays the campaign. CSS reads the active slide tone from the hero. A dark image uses white controls and a light image uses ink. Focus, hover or a panel overrides that choice with the theme surface. Past the header, downward scrolling hides it and upward movement restores it. The announcement dismisses for the mounted header. Radix traps menu focus and restores the trigger on Escape.
+The selected route segment determines whether the header overlays the campaign. CSS reads the active slide tone from the hero. The linen still life uses ink lettering. The remaining photographs use white lettering. Focus, hover or a panel overrides that choice with warm off-white. Past the header, downward scrolling hides it and upward movement restores it. The announcement dismisses for the mounted header. Radix traps menu focus and restores the trigger on Escape.
 
 The active progress bar completes in six seconds. Hover, keyboard focus, manual pause, offscreen state and hidden tabs suspend rotation. Reduced motion leaves manual controls available. Only the opening image receives high priority.
 
@@ -49,7 +49,7 @@ The active progress bar completes in six seconds. Hover, keyboard focus, manual 
 
 Run pnpm lint, pnpm typecheck, pnpm test and pnpm build. With Docker and local Supabase running, pnpm demo:test builds and exercises the production app. See e2e/hero.spec.ts for drag, swipe, layout stability, reduced motion, playback, announcement dismissal, scroll direction and menu focus. The storefront test scrolls up after anchor navigation and checks the whole header is visible before exercising search. Hiding starts after interaction so a restored scroll position on reload keeps the cart accessible.
 
-Chromium previews covered 1440 × 900, 1024 × 900 and 390 × 844 in both themes. Each slide started at y=0 with no horizontal overflow. The hero measured 783px tall on the two larger screens and 760px on the phone throughout the rotation. Check both menu layouts, switch to Linen to inspect dark text, then hover the navigation and verify the theme background.
+Chromium previews covered 1440 × 900, 1024 × 900 and 390 × 844. Each slide started at y=0 with no horizontal overflow. The hero measured 783px tall on the two larger screens and 760px on the phone throughout the rotation. Check both menu layouts, switch to Linen to inspect ink lettering, then hover the navigation and verify the warm off-white background.
 
 The final run passed lint, typecheck, 106 unit tests and the production build. Playwright passed 54 cases with four intentional device-specific skips.
 

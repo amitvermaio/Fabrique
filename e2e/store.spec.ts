@@ -92,14 +92,9 @@ test("navigation, search and newsletter validation", async ({
   ).toBe(true);
 });
 
-test("reduced motion, theme persistence and accessibility", async ({
-  page,
-  isMobile,
-}) => {
+test("reduced motion and accessibility", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.getByRole("button", { name: "Toggle dark mode" }).click();
   await page.reload();
-  await expect(page.locator("html")).toHaveClass(/dark/);
   await expect(page.locator("canvas")).toHaveCount(0);
   if (!isMobile) {
     const { violations } = await new AxeBuilder({ page })

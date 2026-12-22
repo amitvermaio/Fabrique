@@ -1,7 +1,9 @@
 import { site } from "@/lib/seo";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, Libre_Caslon_Display } from "next/font/google";
-import { Providers } from "@/components/shared/Providers";
+import { Suspense } from "react";
+import { Toaster } from "sonner";
+import { ShoppingSync } from "@/components/shared/ShoppingSync";
 import "./globals.css";
 
 const body = DM_Sans({ subsets: ["latin"], variable: "--font-body" });
@@ -10,6 +12,8 @@ const display = Libre_Caslon_Display({
   subsets: ["latin"],
   variable: "--font-editorial",
 });
+
+export const viewport: Viewport = { colorScheme: "light" };
 
 export const metadata: Metadata = {
   metadataBase: site,
@@ -37,7 +41,11 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        {children}
+        <Suspense fallback={null}>
+          <ShoppingSync />
+        </Suspense>
+        <Toaster closeButton />
       </body>
     </html>
   );

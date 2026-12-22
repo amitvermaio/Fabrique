@@ -15,7 +15,7 @@ At 320px, cards with a two-line name or rating put the price and Compare action 
 
 ## Details
 
-- In src/app/globals.css, keep the existing paper #fcfbf8, ink #191e22, slate #535a5f, sea blue #305773 and night #14191d. Give interactive borders their own contrast token while keeping subtle separators. Match native form controls to the theme. Use a single two-tone keyboard focus treatment.
+- In src/app/globals.css, keep the existing paper #fcfbf8, ink #191e22, slate #535a5f and sea blue #305773. Give interactive borders their own contrast token while keeping subtle separators. Match native form controls to the light page surface. Use a single two-tone keyboard focus treatment.
 - Keep Libre Caslon Display for titles and DM Sans for labels, prices and actions. Scale page headings from 36 to 48 CSS pixels at the default root size. Keep account subheadings smaller on phones. Remove redundant labels in Story and Help, use sentence case in the footer and product details, and give disclosures and links clearer interaction feedback.
 - In src/components/store, align the photo, name, rating, colour, price and comparison controls in product rows. Strengthen hover and selection feedback for quick view, wishlist, variants, filters and pagination. Keep the product and review information left aligned. Make the saved-item and cart states explain the next step and give empty shelves a path to the shop.
 - Replace solid loading blocks with content-shaped placeholders or a readable loading status in the account, cart, studio and product feedback section. Preserve reduced motion and status announcements. Give the missing-product page mobile gutters.
@@ -24,15 +24,15 @@ At 320px, cards with a two-line name or rating put the price and Compare action 
 
 ## How it works (flow)
 
-The existing theme class selects control colors. A shopper tabs from the photo to Quick view, opens it with Enter and returns to the trigger with Escape. The product grid lets the name and rating area absorb extra row height so prices line up. In the studio the existing query determines whether to offer Clear filters or explain when records appear.
+Shared color tokens keep controls consistent. A shopper tabs from the photo to Quick view, opens it with Enter and returns to the trigger with Escape. The product grid lets the name and rating area absorb extra row height so prices line up. In the studio the existing query determines whether to offer Clear filters or explain when records appear.
 
 ## How to test / verify
 
 Run pnpm lint, pnpm typecheck, pnpm test and pnpm build. With local Supabase running, pnpm demo:test also builds and runs the production Playwright suite with signed payment fixtures. The demo creates local test orders as documented in 0015.
 
-- e2e/quality.spec.ts checks keyboard focus and reflow across 320, 360, 375, 390, 412, 768 and 1024px. Compare the first two shop cards, empty cart and wishlist, and the Oxford Cotton Shirt details in both themes.
+- e2e/quality.spec.ts checks keyboard focus and reflow across 320, 360, 375, 390, 412, 768 and 1024px. Compare the first two shop cards, empty cart and wishlist, and the Oxford Cotton Shirt details.
 - e2e/purchase.spec.ts checks the local owner at 320px, including date input width, expanded CSV import, filtered returns and recovery. Also check the dashboard, inventory, payments, coupons, shipping, customers, moderation and settings.
-- The initial Chromium review used screenshots and axe on 20 narrow pages, including login, contact, profile, addresses and orders. The dark follow-up covered 14 pages including home, checkout and the studio. The selected automated WCAG rules reported no violations on those samples. Manual inspection identified the spacing and clipping issues above.
+- The initial Chromium review used screenshots and axe on 20 narrow pages, including login, contact, profile, addresses and orders. A follow-up covered 14 pages including home, checkout and the studio. The selected automated WCAG rules reported no violations on those samples. Manual inspection identified the spacing and clipping issues above.
 
 ## Known limitations / TODO
 
@@ -42,4 +42,4 @@ Chromium emulation and automated scans cover selected states. They do not establ
 
 ## Notes for the next agent
 
-Read .agents/skills/frontend-design/SKILL.md before UI work. Keep the existing hero and navigation until their separate design briefs. Keep interactive borders distinct from decorative separators and check both themes when changing either.
+Read .agents/skills/frontend-design/SKILL.md before UI work. Keep the existing hero and navigation until their separate design briefs. Keep interactive borders distinct from decorative separators and check contrast when changing either.

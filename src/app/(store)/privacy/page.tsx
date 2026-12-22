@@ -28,7 +28,7 @@ export default function Page() {
       <h2>On this device</h2>
       <p>
         Sign-in and guest checkout use cookies. Browser storage remembers your
-        bag, wishlist, theme and preferences. Comparison lasts for this tab.
+        bag, wishlist and browsing preferences. Comparison lasts for this tab.
         Allow history to remember recent searches and up to eight viewed items
         on this device and to personalise the home page using those items and
         your wishlist. With essentials only, searches stay in memory during your

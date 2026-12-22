@@ -2,17 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
-import {
-  Menu,
-  X,
-  Search,
-  Heart,
-  ShoppingBag,
-  UserRound,
-  Sun,
-  Moon,
-} from "lucide-react";
-import { useTheme } from "next-themes";
+import { Menu, X, Search, Heart, ShoppingBag, UserRound } from "lucide-react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { useShopping } from "@/store/shopping";
@@ -200,7 +190,6 @@ function InlineSearch() {
 
 export function Header({ name }: { name: string }) {
   const home = useSelectedLayoutSegment() === null;
-  const { resolvedTheme, setTheme } = useTheme();
   const { open, quantities, saved, panel } = useShopping();
   const count = Object.values(quantities).reduce((n, x) => n + x, 0);
   const [scroll, set] = useState("top");
@@ -263,16 +252,6 @@ export function Header({ name }: { name: string }) {
             >
               <Search />
             </button>
-            <button
-              className={s.icon}
-              aria-label="Toggle dark mode"
-              onClick={() =>
-                setTheme(resolvedTheme === "dark" ? "light" : "dark")
-              }
-            >
-              <Moon className="dark:hidden" />
-              <Sun className="hidden dark:block" />
-            </button>
           </div>
           <Link href="/" className={s.logo}>
             {name}
@@ -280,16 +259,6 @@ export function Header({ name }: { name: string }) {
           <div className={s.tools}>
             <div className={s.desktop}>
               <InlineSearch />
-              <button
-                className={s.icon}
-                aria-label="Toggle dark mode"
-                onClick={() =>
-                  setTheme(resolvedTheme === "dark" ? "light" : "dark")
-                }
-              >
-                <Moon className="dark:hidden" />
-                <Sun className="hidden dark:block" />
-              </button>
             </div>
             <button
               className={s.icon}

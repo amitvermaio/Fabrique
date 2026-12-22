@@ -52,7 +52,7 @@
 .photos [data-photo="split"]::after {
   background: linear-gradient(0deg, #16100bbd, transparent 24%);
 }
-.hero[data-tone="light"] {
+.hero[data-tone="sunlit"] {
   color: #271e11;
 }
 .copy {

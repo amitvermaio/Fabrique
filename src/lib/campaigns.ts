@@ -1,6 +1,6 @@
 export type Campaign = {
   layout: "coast" | "split" | "city" | "occasion";
-  tone: "light" | "dark";
+  tone: "sunlit" | "shadow";
   alignment: "left" | "right" | "center";
   action: "paper" | "ink" | "outline" | "line";
   label: string;
@@ -15,7 +15,7 @@ export type Campaign = {
 export const campaigns: readonly Campaign[] = [
   {
     layout: "coast",
-    tone: "dark",
+    tone: "shadow",
     alignment: "left",
     action: "paper",
     label: "Collection No. 01",
@@ -29,7 +29,7 @@ export const campaigns: readonly Campaign[] = [
   },
   {
     layout: "split",
-    tone: "light",
+    tone: "sunlit",
     alignment: "right",
     action: "ink",
     label: "Collection No. 02",
@@ -43,7 +43,7 @@ export const campaigns: readonly Campaign[] = [
   },
   {
     layout: "city",
-    tone: "dark",
+    tone: "shadow",
     alignment: "right",
     action: "outline",
     label: "Collection No. 03",
@@ -57,7 +57,7 @@ export const campaigns: readonly Campaign[] = [
   },
   {
     layout: "occasion",
-    tone: "dark",
+    tone: "shadow",
     alignment: "center",
     action: "line",
     label: "Collection No. 04",

@@ -4,7 +4,7 @@ const port = process.env.E2E_STRIPE_MODE === "hosted" ? 3000 : 3100;
 const baseURL = "http://127.0.0.1:" + port;
 export default defineConfig({
   testDir: "./e2e",
-  use: { baseURL, trace: "retain-on-failure", colorScheme: "light" },
+  use: { baseURL, trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 5"] } },

@@ -2,7 +2,7 @@
 import Link from "next/link";
 export default function GlobalError({ reset }: { reset: () => void }) {
   return (
-    <html lang="en">
+    <html lang="en" style={{ colorScheme: "light" }}>
       <body style={{ margin: 0, background: "#fcfbf8", color: "#191e22" }}>
         <main
           style={{

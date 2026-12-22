@@ -88,7 +88,7 @@ Keep files small and single-purpose. Business logic belongs in `src/server/*`, n
 - Checkout: guest or logged in, saved addresses, shipping methods, Stripe payment, order summary, order confirmation page + email
 - Account: profile, addresses, order history, **order tracking timeline**, invoices (PDF), returns/refund requests, wishlist, reviews
 - Auth: email/password, magic link, Google OAuth, password reset
-- Newsletter, back-in-stock notify, SEO (metadata, OG, sitemap, JSON-LD), PWA-friendly, dark/light mode, fully responsive, WCAG AA accessibility, loading skeletons, empty/error states
+- Newsletter, back-in-stock notify, SEO (metadata, OG, sitemap, JSON-LD), PWA-friendly, light-only interface, fully responsive, WCAG AA accessibility, loading skeletons, empty/error states
 
 **Admin panel (`/admin`)**
 - Dashboard: revenue, orders, AOV, conversion, top products, low-stock alerts, charts
@@ -106,6 +106,7 @@ Keep files small and single-purpose. Business logic belongs in `src/server/*`, n
 
 For any UI work, read and follow .agents/skills/frontend-design/SKILL.md first.
 
+- Use a light-only palette with white or warm off-white page surfaces throughout the storefront and admin. Keep text legible over campaign photography.
 - Professional, editorial, premium fashion look: generous whitespace, strong typography (one display + one body font via `next/font`), restrained palette with a single accent, consistent spacing scale and radius tokens in Tailwind config.
 - **3D / effects (use with taste, never at the cost of usability):**
   - Hero: React Three Fiber scene (e.g. floating fabric/cloth shader or rotating garment model) with mouse-parallax

@@ -57,14 +57,14 @@
   )::before {
   opacity: 1;
 }
-:global(body):has([data-tone="light"])
+:global(body):has([data-tone="sunlit"])
   .header[data-scroll="top"][data-panel="false"]:not(
     :focus-within,
     :has([aria-expanded="true"])
   ) {
   color: #171e25;
 }
-:global(body):has([data-tone="light"]) .header::before {
+:global(body):has([data-tone="sunlit"]) .header::before {
   background: linear-gradient(#fcfbf8ec, #fcfbf8ad 58%, transparent);
 }
 @media (hover: hover) {
