@@ -43,7 +43,7 @@ Quality bar: it must feel like a real Amazon/Zara-grade product — fast, access
 7. **Stock changes happen in a DB transaction / RPC** (decrement on paid, restore on cancel/refund) to avoid overselling.
 8. **Validate every input with Zod** on the server, even if the client already validated.
 9. No destructive git operations: **no force push, no history rewrite, no deleting branches** unless the owner says so.
-10. Do not leave the project in a broken state. `lint`, `typecheck`, `test` and `build` must pass before every push.
+10. Do not leave the project in a broken state. Before every push, all checks required for the change under §8 must pass.
 
 ## 4. Repository layout
 
@@ -163,11 +163,11 @@ A change is **not done** until its context file exists.
 ## 8. Git workflow (MANDATORY after every change)
 
 1. Work on `main` for small solo changes (or a `codex/<slug>` branch for large features, then merge to `main`). Never force push.
-2. Before committing, run:
-   ```bash
-   pnpm lint && pnpm typecheck && pnpm test && pnpm build
-   ```
-   Fix failures; do not push a broken build.
+2. Before committing, choose checks by what the change affects. The required context entry does not change the classification.
+   - **Frontend/UI only** (components, styles, layouts, images or copy): run only `pnpm lint`, `pnpm typecheck` if the script exists, and `pnpm build`. The build also checks types. Skip unit and end-to-end tests, including scripts that start them indirectly.
+   - **Business logic** (pricing, coupons, cart, checkout, payments/webhooks, refunds, stock, auth, admin server actions, database migrations or API routes): run `pnpm lint`, `pnpm typecheck` if available, `pnpm test`, `pnpm build` and `pnpm e2e`. Run the full suite only for business logic changes, including changes that also touch UI or documentation.
+   - **Docs-only or context-only**: skip unit and end-to-end tests. Verify the text, links and context index.
+   - Record the checks run and the reason for any skipped tests in the new context file. For UI-only changes, explicitly say that unit and end-to-end tests were skipped because the change was UI-only. Fix any required check that fails before pushing.
 3. Commit using **Conventional Commits**. Keep the default `Co-authored-by` trailer that Codex adds automatically so it shows on GitHub. Do **not** invent a custom name/email and do **not** create any `CODEX_COAUTHOR` file. If the trailer is missing from a commit, do not ask the owner; just proceed.
    ```
    feat(cart): add persistent cart drawer with coupon support
