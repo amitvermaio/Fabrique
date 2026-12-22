@@ -1,7 +1,14 @@
 "use client";
 
+import { Outfit } from "next/font/google";
 import { useEffect, useRef } from "react";
 import styles from "./Footer.module.css";
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  preload: false,
+});
 
 export function FooterWordmark() {
   const mark = useRef<HTMLDivElement>(null);
@@ -23,7 +30,11 @@ export function FooterWordmark() {
     return () => observer.disconnect();
   }, []);
   return (
-    <div ref={mark} aria-hidden="true" className={`${styles.mark} px-gutter`}>
+    <div
+      ref={mark}
+      aria-hidden="true"
+      className={`${styles.mark} ${outfit.className} px-gutter`}
+    >
       <svg viewBox="0 0 1000 340" width="100%" className="block">
         <defs>
           <linearGradient id="satin" x2="1" y2=".35">

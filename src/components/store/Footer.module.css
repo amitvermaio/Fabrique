@@ -22,9 +22,8 @@
 }
 
 .mark {
-  font-family: var(--font-editorial), serif;
   line-height: 1;
-  padding-block: clamp(0.75rem, 1.5vw, 2rem) clamp(1rem, 3vw, 4rem);
+  padding-block: clamp(0.75rem, 1.5vw, 2rem) clamp(0.75rem, 2.25vw, 3rem);
   user-select: none;
   pointer-events: none;
 }
