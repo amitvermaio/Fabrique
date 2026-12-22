@@ -1,3 +1,4 @@
+import { CookiePreferences } from "@/components/store/CookiePreferences";
 import { JsonLd } from "@/components/store/JsonLd";
 import { absolute, pageMeta } from "@/lib/seo";
 import { storeInfo } from "@/server/queries/storeInfo";
@@ -106,6 +107,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <CookiePreferences />
       <Suspense fallback={<Loading />}>
         <Catalog />
       </Suspense>

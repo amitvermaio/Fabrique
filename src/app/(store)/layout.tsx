@@ -1,4 +1,3 @@
-import { CookiePreferences } from "@/components/store/CookiePreferences";
 import { storeInfo } from "@/server/queries/storeInfo";
 import { Suspense } from "react";
 import { getHome } from "@/server/queries/home";
@@ -21,11 +20,20 @@ export default async function StoreLayout({
 }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:p-4">
+      <a
+        href="#main"
+        className="sr-only z-50 focus:absolute focus:bg-background focus:not-sr-only focus:p-4"
+      >
         Skip to content
       </a>
-      <Header name={(await storeInfo()).name} />
-      <CookiePreferences />
+      <Suspense
+        fallback={
+          <div className="h-16 bg-background lg:h-20" aria-hidden="true" />
+        }
+      >
+        <Header name={(await storeInfo()).name} />
+      </Suspense>
+
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
         {children}
       </main>

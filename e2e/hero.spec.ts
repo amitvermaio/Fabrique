@@ -17,10 +17,7 @@ test("campaign holds its space and supports manual navigation without motion", a
   const buttons = hero.getByRole("button", { name: /^Show / });
   await expect(buttons).toHaveCount(4);
   const box = await hero.boundingBox();
-  const top = await hero
-    .getByRole("button")
-    .first()
-    .evaluate((el: HTMLElement) => el.offsetTop);
+
   for (const [i, item] of campaigns.entries()) {
     await buttons.nth(i).click();
     await expect(heading).toHaveText(item.title);
@@ -29,11 +26,9 @@ test("campaign holds its space and supports manual navigation without motion", a
     await photo.evaluate((img: HTMLImageElement) => img.decode());
     if (i) await expect(photo).toHaveAttribute("loading", "lazy");
     expect((await hero.boundingBox())?.height).toBe(box?.height);
-    expect(
-      await hero
-        .getByRole("button", { name: item.cta, exact: true })
-        .evaluate((el: HTMLElement) => el.offsetTop),
-    ).toBe(top);
+    await expect(
+      hero.getByRole("button", { name: item.cta, exact: true }),
+    ).toBeInViewport();
   }
   await buttons.last().focus();
   await page.keyboard.press("ArrowRight");
@@ -49,9 +44,11 @@ test("campaign holds its space and supports manual navigation without motion", a
       changedTouches: [{ identifier: 1, clientX: 60, clientY: 365 }],
     });
   } else {
-    await hero.getByLabel("Next slide").click();
-    await hero.getByLabel("Previous slide").click();
-    await hero.getByLabel("Next slide").click();
+    await expect(hero.getByLabel("Next slide")).toHaveCount(0);
+    await page.mouse.move(820, 320);
+    await page.mouse.down();
+    await page.mouse.move(540, 320, { steps: 6 });
+    await page.mouse.up();
   }
   await expect(heading).toHaveText(campaigns[0].title);
   await expect(hero).toHaveAttribute("data-running", "false");
@@ -88,4 +85,35 @@ test("progress and autoplay share a six second clock with independent pauses", a
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(progress).toHaveCSS("animation-name", "none");
   await expect(hero).toHaveAttribute("data-running", "false");
+});
+
+test("home overlays the campaign and restores navigation on upward scroll", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  await expect(header).toHaveAttribute("data-home", "true");
+  expect(
+    (await page.locator("[aria-roledescription=carousel]").boundingBox())?.y,
+  ).toBe(0);
+  await header.getByRole("button", { name: "Dismiss announcement" }).click();
+  await page.mouse.move(1, 300);
+  await page.evaluate(() => scrollTo(0, 520));
+  await expect(header).toHaveAttribute("data-scroll", "away");
+  await page.evaluate(() => scrollTo(0, 310));
+  await expect(header).toHaveAttribute("data-scroll", "solid");
+  const trigger = header.getByRole("button", {
+    name: isMobile ? "Menu" : "Shop",
+    exact: true,
+  });
+  await trigger.click();
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "Kids" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await page.goto("/shop");
+  await expect(header).toHaveAttribute("data-home", "false");
 });

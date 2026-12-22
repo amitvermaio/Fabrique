@@ -70,9 +70,13 @@ test("navigation, search and newsletter validation", async ({
   page,
   isMobile,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("navigation").getByText("New arrivals").click();
   await expect(page).toHaveURL(/#arrivals$/);
+  await expect(page.locator("#arrivals")).toBeInViewport();
+  await page.evaluate(() => window.scrollBy(0, -400));
+  await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByRole("combobox", { name: "Search products" }).fill("trench");
   await expect(

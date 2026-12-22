@@ -1,40 +1,197 @@
 .hero {
   --duration: 6s;
   --play: paused;
-  background: #cbd7e2;
-  color: #fff;
-  min-height: clamp(34rem, 78svh, 48rem);
+  background: #152835;
+  color: white;
+  min-height: clamp(39rem, 87svh, 64rem);
   touch-action: pan-y pinch-zoom;
+  user-select: none;
 }
 .hero[data-running="true"] {
   --play: running;
 }
-.hero::before {
+.photos {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -20;
+}
+.photos > div {
+  overflow: hidden;
+}
+.photos > div::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
   background:
-    radial-gradient(ellipse 80% 55% at 0 58%, rgb(9 19 28 / 46%), transparent),
-    linear-gradient(
-      to top,
-      rgb(9 19 28 / 84%),
-      rgb(9 19 28 / 55%) 46%,
-      transparent 88%
-    );
+    linear-gradient(to top, #080e17b8, transparent 35%),
+    linear-gradient(90deg, #07152180, transparent 65%);
 }
-@media (min-width: 48rem) {
-  .hero {
-    min-height: clamp(32rem, 46vw, 57rem);
-    color: #171e25;
+.photos [data-photo="city"]::after {
+  background:
+    linear-gradient(270deg, #061321aa, transparent 65%),
+    linear-gradient(0deg, #060811ac, transparent 25%);
+}
+.photos [data-photo="occasion"]::after {
+  background: linear-gradient(0deg, #18060bba, #24081477 40%, transparent 65%);
+}
+.photos [data-photo="split"] {
+  background: #f1dfb4;
+}
+.photos [data-photo="split"] > div {
+  width: 54%;
+  overflow: hidden;
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photos [data-photo="split"] .zoom img {
+    animation: zoom var(--duration) linear both;
+    animation-play-state: var(--play);
   }
-  .hero::before {
+}
+.photos [data-photo="split"]::after {
+  background: linear-gradient(0deg, #16100bbd, transparent 24%);
+}
+.hero[data-tone="light"] {
+  color: #271e11;
+}
+.copy {
+  position: relative;
+  padding: 8rem 0 5.8rem;
+  width: 48%;
+}
+.headline {
+  font: 400 clamp(4rem, 8.3vw, 10rem)/0.92 var(--font-editorial);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  max-width: 4.65em;
+}
+.hero[data-align="right"] .copy {
+  margin-left: auto;
+  width: 41%;
+}
+.hero[data-align="right"] .headline {
+  font-size: clamp(3.8rem, 7vw, 9rem);
+}
+.hero[data-layout="city"] .copy {
+  text-align: right;
+}
+.hero[data-layout="city"] .copy :is(h1, p) {
+  margin-left: auto;
+}
+.hero[data-align="center"] {
+  justify-content: flex-end;
+}
+.hero[data-align="center"] .copy {
+  width: 100%;
+  text-align: center;
+}
+.hero[data-align="center"] .copy :is(h1, p) {
+  margin-inline: auto;
+}
+.hero[data-align="center"] .headline {
+  max-width: none;
+  font-size: clamp(3rem, 6vw, 8rem);
+}
+.cta {
+  margin-top: 1.6rem;
+  color: #121c26;
+  background: #fcfbf8;
+  height: 3.1rem;
+  padding-inline: 2rem;
+  border-radius: 0;
+}
+.cta[data-action="ink"] {
+  background: #271e11;
+  color: white;
+}
+.cta[data-action="outline"] {
+  border: 1px solid;
+  color: white;
+  background: transparent;
+}
+.cta[data-action="line"] {
+  background: transparent;
+  color: white;
+  padding: 0;
+  border-bottom: 1px solid;
+  height: 2.5rem;
+  margin-top: 1rem;
+}
+.cta:hover {
+  background: #305773;
+  color: white;
+}
+.cta[data-action="line"]:hover {
+  background: transparent;
+  border-width: 0 0 3px;
+}
+.controls {
+  color: white;
+  position: absolute;
+  bottom: 1.4rem;
+  left: 8%;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  width: min(84%, 26rem);
+}
+@media (pointer: fine) {
+  .hero {
+    cursor:
+      url("/drag.svg") 34 34,
+      grab;
+  }
+}
+@media (max-width: 767px) {
+  .hero {
+    min-height: clamp(39rem, 90svh, 56rem);
+  }
+  .hero .copy,
+  .hero[data-align="right"] .copy {
+    width: 100%;
+    padding-bottom: 5.8rem;
+  }
+  .hero .headline,
+  .hero[data-align="right"] .headline,
+  .hero[data-align="center"] .headline {
+    font-size: clamp(3rem, 13vw, 4.8rem);
+  }
+  .hero[data-align="center"] .headline {
+    max-width: 7em;
+  }
+  .hero .copy p {
+    margin-top: 0.75rem;
+  }
+  .photos > div::after,
+  .photos [data-photo="city"]::after,
+  .photos [data-photo="occasion"]::after {
     background: linear-gradient(
-      90deg,
-      rgb(252 251 248 / 64%),
-      rgb(252 251 248 / 38%) 38%,
-      transparent 64%
+      0deg,
+      #080d15dc,
+      #080e1799 44%,
+      transparent 76%
     );
+  }
+  .photos [data-photo="split"] > div {
+    width: 100%;
+    height: 48%;
+  }
+  .photos [data-photo="split"]::after {
+    background: none;
+  }
+  .hero[data-layout="split"] .headline {
+    font-size: clamp(2.7rem, 11vw, 4rem);
+    max-width: none;
+  }
+  .hero[data-layout="split"] .controls {
+    color: inherit;
+  }
+  .controls {
+    bottom: 1rem;
+    left: 5%;
+    width: 90%;
+    gap: 0.75rem;
   }
 }
 @keyframes zoom {
@@ -62,5 +219,25 @@
   .progress {
     transform-origin: left;
     animation-name: fill;
+  }
+}
+
+/* Let the portraits clear the navigation without changing the hero height. */
+.photos [data-photo="coast"],
+.photos [data-photo="occasion"],
+.photos [data-photo="city"] {
+  background: #101921;
+}
+.photos [data-photo="coast"] > div,
+.photos [data-photo="occasion"] > div,
+.photos [data-photo="city"] > div {
+  padding-top: 0;
+  top: 3.3rem;
+  height: calc(100% - 3.3rem);
+  mask-image: linear-gradient(transparent, black 8%);
+}
+@media (max-width: 767px) {
+  .photos [data-photo="coast"] img {
+    object-position: 82% top !important;
   }
 }

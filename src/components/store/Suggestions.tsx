@@ -41,7 +41,11 @@ export function RememberSearch({ query }: { query: string }) {
   return null;
 }
 type Hit = { slug: string; title: string };
-export function Suggestions() {
+export function Suggestions({
+  inline = false,
+  expanded = true,
+  dismiss,
+}: { inline?: boolean; expanded?: boolean; dismiss?: () => void } = {}) {
   const [value, setValue] = useState("");
   const [recent, update] = useState(history);
   const [hits, setHits] = useState<Hit[]>([]);
@@ -52,6 +56,8 @@ export function Suggestions() {
   const router = useRouter();
   const close = () => {
     remember(query);
+    if (inline) change("");
+    dismiss?.();
     open(null);
   };
   useEffect(() => {
@@ -107,13 +113,18 @@ export function Suggestions() {
         <input
           type="search"
           role="combobox"
-          aria-expanded={hits.length > 0}
+          aria-expanded={expanded && hits.length > 0}
           aria-label="Search products"
-          aria-controls="suggestions"
+          aria-controls={inline ? "inline-suggestions" : "suggestions"}
+          onFocus={() => update(history())}
           aria-autocomplete="list"
-          aria-activedescendant={active >= 0 ? "option-" + active : undefined}
+          aria-activedescendant={
+            active >= 0
+              ? (inline ? "inline-option-" : "option-") + active
+              : undefined
+          }
           className="h-12 min-w-0 flex-1 px-2"
-          placeholder="Search clothing and accessories"
+          placeholder={inline ? "Search" : "Search clothing and accessories"}
           minLength={2}
           maxLength={100}
           required
@@ -132,98 +143,107 @@ export function Suggestions() {
             }
           }}
         />
-        <button aria-label="Submit search" className="px-4">
+        <button hidden={inline} aria-label="Submit search" className="px-4">
           <Search size={18} />
         </button>
       </div>
-      <div role="status" className="mt-4 text-sm text-muted-foreground">
-        {state === "loading"
-          ? "Searching…"
-          : state === "limited"
-            ? "Too many searches. Please wait a minute."
-            : state === "error"
-              ? "Suggestions unavailable. Press Enter to search."
-              : state === "done" && !hits.length
-                ? "No results. Try one of these searches."
-                : query.length === 1
-                  ? "Enter another character."
-                  : ""}
-      </div>
-      <ul
-        id="suggestions"
-        hidden={!hits.length}
-        role="listbox"
-        aria-label="Product suggestions"
+      <div
+        role={inline ? "dialog" : undefined}
+        aria-label={inline ? "Search suggestions" : undefined}
+        hidden={!expanded}
+        onMouseDown={(e) => {
+          if (inline) e.preventDefault();
+        }}
       >
-        {hits.map((hit, i) => (
-          <li
-            key={hit.slug}
-            id={"option-" + i}
-            role="option"
-            aria-selected={active === i}
-            className="aria-selected:bg-muted"
-          >
-            <Link
-              tabIndex={-1}
-              href={"/product/" + hit.slug}
-              onClick={close}
-              className="flex justify-between border-b p-4"
+        <div role="status" className="mt-4 text-sm text-muted-foreground">
+          {state === "loading"
+            ? "Searching…"
+            : state === "limited"
+              ? "Too many searches. Please wait a minute."
+              : state === "error"
+                ? "Suggestions unavailable. Press Enter to search."
+                : state === "done" && !hits.length
+                  ? "No results. Try one of these searches."
+                  : query.length === 1
+                    ? "Enter another character."
+                    : ""}
+        </div>
+        <ul
+          id={inline ? "inline-suggestions" : "suggestions"}
+          hidden={!hits.length}
+          role="listbox"
+          aria-label="Product suggestions"
+        >
+          {hits.map((hit, i) => (
+            <li
+              key={hit.slug}
+              id={(inline ? "inline-option-" : "option-") + i}
+              role="option"
+              aria-selected={active === i}
+              className="aria-selected:bg-muted"
             >
-              {hit.title}
-              <ArrowUpRight size={17} />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {query.length >= 2 && (
-        <button className="mt-3 py-3 underline underline-offset-4">
-          View all results for “{query}”
-        </button>
-      )}
-      {!query && recent.length > 0 && (
-        <div className="my-6">
-          <div className="flex justify-between">
-            <h3>Recent searches</h3>
-            <button
-              type="button"
-              className="text-sm underline"
-              onClick={() => {
-                update([]);
-                try {
-                  session = [];
-                  localStorage.removeItem(key);
-                } catch {}
-              }}
-            >
-              Clear
-            </button>
+              <Link
+                tabIndex={-1}
+                href={"/product/" + hit.slug}
+                onClick={close}
+                className="flex justify-between border-b p-4"
+              >
+                {hit.title}
+                <ArrowUpRight size={17} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {query.length >= 2 && (
+          <button className="mt-3 py-3 underline underline-offset-4">
+            View all results for “{query}”
+          </button>
+        )}
+        {expanded && !query && recent.length > 0 && (
+          <div className="my-6">
+            <div className="flex justify-between">
+              <h3>Recent searches</h3>
+              <button
+                type="button"
+                className="text-sm underline"
+                onClick={() => {
+                  update([]);
+                  try {
+                    session = [];
+                    localStorage.removeItem(key);
+                  } catch {}
+                }}
+              >
+                Clear
+              </button>
+            </div>
+            {recent.map((q) => (
+              <Link
+                key={q}
+                href={"/search?q=" + encodeURIComponent(q)}
+                onClick={close}
+                className="block py-2"
+              >
+                {q}
+              </Link>
+            ))}
           </div>
-          {recent.map((q) => (
-            <Link
-              key={q}
-              href={"/search?q=" + encodeURIComponent(q)}
-              onClick={close}
-              className="block py-2"
-            >
-              {q}
-            </Link>
-          ))}
-        </div>
-      )}
-      {!hits.length && (
-        <div className="mt-6 flex flex-wrap gap-3">
-          {["Linen", "Trench", "Denim", "Knit"].map((q) => (
-            <button
-              key={q}
-              type="button"
-              onClick={() => change(q)}
-              className="rounded-full bg-muted px-4 py-3 text-sm"
-            >
-              {q}
-            </button>
-          ))}
-        </div>
-      )}
+        )}
+        {!hits.length && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {["Linen", "Trench", "Denim", "Knit"].map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => change(q)}
+                className="rounded-full bg-muted px-4 py-3 text-sm"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </form>
   );
 }

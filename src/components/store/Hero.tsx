@@ -13,7 +13,7 @@ import styles from "./Hero.module.css";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { useShopping } from "@/store/shopping";
 import { Button } from "@/components/ui/button";
 
@@ -49,6 +49,7 @@ export function Hero() {
   const [keyboard, setKeyboard] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [reduced, setReduced] = useState(true);
+  const drag = useRef<number | null>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const [copy, animate] = useAnimate<HTMLDivElement>();
   const slide = campaigns[index];
@@ -135,19 +136,41 @@ export function Hero() {
       hero.current?.querySelector("img")?.style.removeProperty("transform");
   }, [cloth]);
   const control =
-    "grid size-11 shrink-0 place-items-center rounded-full hover:bg-black/15 focus-visible:outline-current";
+    "grid size-11 shrink-0 place-items-center rounded-full border border-current/60 hover:bg-black/15 focus-visible:outline-current";
   return (
     <section
       ref={hero}
       aria-roledescription="carousel"
       aria-label="Seasonal collections"
       data-running={running}
+      data-tone={slide.tone}
+      data-layout={slide.layout}
+      data-align={slide.alignment}
       className={`${styles.hero} relative isolate flex flex-col justify-end overflow-hidden px-gutter md:justify-center md:px-[8vw]`}
       onPointerEnter={(e) => {
         if (e.pointerType === "mouse") setHover(true);
       }}
       onPointerLeave={() => setHover(false)}
-      onPointerDown={() => setKeyboard(false)}
+      onPointerDown={(e) => {
+        setKeyboard(false);
+        if (
+          e.pointerType !== "mouse" ||
+          e.button !== 0 ||
+          (e.target as Element).closest("button")
+        )
+          return;
+        drag.current = e.clientX;
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerUp={(e) => {
+        if (drag.current === null) return;
+        const dx = e.clientX - drag.current;
+        drag.current = null;
+        if (Math.abs(dx) > 48) move(dx < 0 ? 1 : -1);
+      }}
+      onLostPointerCapture={() => {
+        drag.current = null;
+      }}
       onFocus={(e) => setKeyboard(e.target.matches(":focus-visible"))}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setKeyboard(false);
@@ -195,21 +218,20 @@ export function Hero() {
         role="group"
         aria-roledescription="slide"
         aria-label={`${index + 1} of ${campaigns.length}`}
-        className="pt-12 pb-20 md:w-[46vw] md:pt-16 md:pb-28"
+        className={styles.copy}
       >
         <div ref={copy}>
           <p className="mb-4 text-sm font-medium tracking-wide">
             {slide.label}
           </p>
-          <h1 className="max-w-[4.7em] min-h-[2lh] font-display text-[clamp(3.25rem,13vw,5rem)] leading-[0.96] tracking-[-0.035em] text-balance md:text-[clamp(4rem,7.6vw,9rem)]">
-            {slide.title}
-          </h1>
-          <p className="mt-5 min-h-[2lh] max-w-[28ch] text-base leading-relaxed text-pretty md:text-lg">
+          <h1 className={styles.headline}>{slide.title}</h1>
+          <p className="mt-5 max-w-[30ch] text-base leading-relaxed text-pretty md:text-lg">
             {slide.text}
           </p>
         </div>
         <Button
-          className="mt-6 h-12 w-48 bg-white px-6 text-ink hover:bg-slate-100 hover:text-ink md:bg-ink md:text-white md:hover:bg-slate-700 md:hover:text-white"
+          data-action={slide.action}
+          className={styles.cta}
           onClick={() =>
             "collection" in slide
               ? open("catalog", slide.collection)
@@ -219,8 +241,12 @@ export function Hero() {
           {slide.cta}
         </Button>
       </div>
-      <div className="absolute inset-x-gutter bottom-4 flex items-center gap-3 md:inset-x-[8vw] md:bottom-6">
-        <div className="flex flex-1 gap-2 md:max-w-xs">
+      <div className={styles.controls}>
+        <span aria-hidden="true" className="text-sm tabular-nums">
+          {String(index + 1).padStart(2, "0")} /{" "}
+          {String(campaigns.length).padStart(2, "0")}
+        </span>
+        <div className="flex flex-1 gap-2 md:max-w-64">
           {campaigns.map((item, i) => (
             <button
               key={item.image}
@@ -255,22 +281,6 @@ export function Hero() {
         >
           {paused ? <Play size={18} /> : <Pause size={18} />}
         </button>
-        <div className="ml-auto hidden gap-2 rounded-full bg-white/85 p-1 text-ink md:flex">
-          <button
-            className={control}
-            aria-label="Previous slide"
-            onClick={() => move(-1)}
-          >
-            <ArrowLeft size={21} />
-          </button>
-          <button
-            className={control}
-            aria-label="Next slide"
-            onClick={() => move(1)}
-          >
-            <ArrowRight size={21} />
-          </button>
-        </div>
       </div>
       <span className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
@@ -297,7 +307,7 @@ function Photos({ index, running }: { index: number; running: boolean }) {
     return () => clearTimeout(timer);
   }, [current, previous]);
   return (
-    <div className="pointer-events-none absolute inset-0 -z-20">
+    <div className={styles.photos}>
       {campaigns.map((item, i) => {
         if (
           !requested.includes(i) &&
@@ -310,6 +320,7 @@ function Photos({ index, running }: { index: number; running: boolean }) {
         return (
           <div
             key={item.image}
+            data-photo={item.layout}
             aria-hidden={i !== index}
             className={`absolute inset-0 motion-safe:transition-opacity motion-safe:duration-[800ms] ${active ? "z-10 opacity-100" : i === previous ? "opacity-100" : "opacity-0"}`}
           >
@@ -324,7 +335,11 @@ function Photos({ index, running }: { index: number; running: boolean }) {
                 src={item.image}
                 alt={item.alt}
                 fill
-                sizes="100vw"
+                sizes={
+                  item.layout === "split"
+                    ? "(min-width: 768px) 54vw, 100vw"
+                    : "100vw"
+                }
                 preload={i === 0}
                 fetchPriority={i === 0 ? "high" : "auto"}
                 loading={i === 0 ? undefined : "lazy"}
