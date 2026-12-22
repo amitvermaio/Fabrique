@@ -1,17 +1,15 @@
 import { test, expect } from "@playwright/test";
-test("filters, sorting, pagination and editorial routes", async ({
-  page,
-  isMobile,
-}) => {
+test("filters, sorting, pagination and editorial routes", async ({ page }) => {
   await page.goto("/shop");
   await page
     .getByRole("navigation", { name: "Pagination" })
     .getByText("2", { exact: true })
     .click();
   await expect(page).toHaveURL(/page=2/);
-  if (isMobile) await page.getByRole("button", { name: "Filters" }).click();
+  await page.getByRole("button", { name: "Filters" }).click();
+  await page.getByRole("button", { name: "Availability" }).click();
   await page.getByRole("checkbox", { name: "In stock only" }).check();
-  await page.getByRole("button", { name: "Apply filters" }).click();
+  await page.getByRole("button", { name: /Show \d+ results?/ }).click();
   await expect(page).toHaveURL(/stock=1/);
   await expect(page).not.toHaveURL(/page=2/);
   await page.getByLabel("Sort by").selectOption("price-low");
@@ -80,4 +78,37 @@ test("inspect a product and buy the selected size", async ({ page }) => {
     timeout: 15000,
   });
   await expect(page.getByText(/M · Qty 1/)).toBeVisible();
+});
+
+test("department types, live price count and remembered view", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/category/men");
+  const types = page.getByRole("navigation", { name: "Browse product types" });
+  await expect(types.getByText("Women")).toHaveCount(0);
+  await types.getByRole("link", { name: "Shirts", exact: true }).click();
+  await expect(page.locator("main article")).toHaveCount(2);
+  const view = page.getByRole("button", {
+    name: isMobile ? "1 column" : "3 columns",
+    exact: true,
+  });
+  await view.click();
+  await expect(view).toHaveAttribute("aria-pressed", "true");
+  const filters = page.getByRole("button", { name: /Filters/ });
+  await filters.click();
+  const panel = page.getByRole("dialog");
+  await panel.getByRole("button", { name: "Price", exact: true }).click();
+  await panel.getByLabel("Minimum price").fill("2600");
+  await panel.getByLabel("Maximum price").fill("3100");
+  await panel
+    .getByRole("button", { name: "Show 1 result", exact: true })
+    .click();
+  await expect(page).toHaveURL(/min=2600&max=3100/);
+  await expect(page.locator("main article")).toHaveCount(1);
+  await page.reload();
+  await expect(view).toHaveAttribute("aria-pressed", "true");
+  await filters.click();
+  await page.keyboard.press("Escape");
+  await expect(filters).toBeFocused();
 });

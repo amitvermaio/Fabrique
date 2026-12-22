@@ -1,3 +1,4 @@
+import { departments } from "@/server/queries/departments";
 import { listingMetadata } from "@/server/queries/listingMetadata";
 import { Listing } from "@/components/store/Listing";
 export async function generateMetadata({
@@ -6,15 +7,10 @@ export async function generateMetadata({
 }: PageProps<"/category/[slug]">) {
   return listingMetadata("category", await searchParams, (await params).slug);
 }
-export default async function Page({
-  searchParams,
-  params,
-}: PageProps<"/category/[slug]">) {
-  return (
-    <Listing
-      kind="category"
-      params={await searchParams}
-      slug={(await params).slug}
-    />
-  );
+export default function Page(props: PageProps<"/category/[slug]">) {
+  return <Listing kind="category" {...props} />;
+}
+
+export async function generateStaticParams() {
+  return (await departments()).map(({ slug }) => ({ slug }));
 }

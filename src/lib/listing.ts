@@ -1,23 +1,50 @@
 import type { Filters } from "@/schemas/catalog";
-import type { Product } from "./catalog";
+import type { Product, Variant } from "./catalog";
 export const pageSize = 12;
 export function priceMinor(value: string) {
   const [whole, part = ""] = value.split(".");
   return Number(whole) * 100 + Number(part.padEnd(2, "0"));
 }
-export function listing(items: Product[], filters: Filters) {
-  const { min, max, size, color, stock, brand, rating, sort } = filters;
+type Choice = Pick<
+  Variant,
+  "size" | "color" | "price" | "compare_at_price" | "stock"
+>;
+export type FacetRow = Pick<Product, "brand" | "rating"> & {
+  type?: string;
+  variants: Choice[];
+};
+
+export function matchVariants<T extends Choice>(
+  p: Omit<FacetRow, "variants"> & { variants: T[] },
+  filters: Filters,
+) {
+  const { min, max, size, color, stock, brand, rating, type, discount } =
+    filters;
+  if (type.length && !type.includes(p.type ?? "")) return [];
+  if (brand.length && !brand.includes(p.brand ?? "")) return [];
+  if (rating && (p.rating ?? 0) < Number(rating)) return [];
+  return p.variants.filter(
+    (v) =>
+      (!size.length || size.includes(v.size)) &&
+      (!color.length || color.includes(v.color)) &&
+      (!stock || v.stock > 0) &&
+      (!min || v.price >= priceMinor(min)) &&
+      (!max || v.price <= priceMinor(max)) &&
+      (!discount ||
+        (v.compare_at_price &&
+          (discount === "1"
+            ? v.price < v.compare_at_price
+            : v.price * 100 <= v.compare_at_price * (100 - Number(discount))))),
+  );
+}
+
+export function listing(
+  items: (Product & { type?: string })[],
+  filters: Filters,
+) {
+  const { sort } = filters;
   const hits = items.flatMap((p) => {
-    if (brand.length && !brand.includes(p.brand ?? "")) return [];
-    if (rating && (p.rating ?? 0) < Number(rating)) return [];
-    const matches = p.variants.filter(
-      (v) =>
-        (!size.length || size.includes(v.size)) &&
-        (!color.length || color.includes(v.color)) &&
-        (!stock || v.stock > 0) &&
-        (!min || v.price >= priceMinor(min)) &&
-        (!max || v.price <= priceMinor(max)),
-    );
+    const matches = matchVariants(p, filters);
     if (!matches.length) return [];
     if (sort.startsWith("price"))
       matches.sort((a, b) =>

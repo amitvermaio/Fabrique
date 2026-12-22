@@ -76,7 +76,9 @@ test("navigation, search and newsletter validation", async ({
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "New arrivals" })
     .click();
-  await expect(page).toHaveURL(/#arrivals$/);
+  await expect(page).toHaveURL(/\/new-arrivals$/);
+  await page.goto("/");
+  await page.locator("#arrivals").scrollIntoViewIfNeeded();
   await expect(page.locator("#arrivals")).toBeInViewport();
   await page.evaluate(() => window.scrollBy(0, -400));
   await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });

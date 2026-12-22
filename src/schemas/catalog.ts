@@ -17,6 +17,11 @@ const amount = z
   .catch(undefined);
 export const filtersSchema = z.object({
   q: querySchema.catch(""),
+  type: list,
+  discount: z
+    .enum(["1", "10", "20", "30", "40", "50"])
+    .optional()
+    .catch(undefined),
   size: list,
   color: list,
   brand: list,

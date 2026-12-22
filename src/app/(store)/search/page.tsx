@@ -3,6 +3,6 @@ export const metadata = {
   robots: { index: false },
   title: "Search — Fabrique",
 };
-export default async function Page({ searchParams }: PageProps<"/search">) {
-  return <Listing kind="search" params={await searchParams} />;
+export default function Page(props: PageProps<"/search">) {
+  return <Listing kind="search" searchParams={props.searchParams} />;
 }

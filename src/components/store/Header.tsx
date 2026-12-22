@@ -11,9 +11,9 @@ import { Suggestions } from "./Suggestions";
 import s from "./Header.module.css";
 
 const links = [
-  ["New arrivals", "arrivals"],
-  ["Collections", "collections"],
-  ["Bestsellers", "bestsellers"],
+  ["New arrivals", "/new-arrivals"],
+  ["Collections", "/#collections"],
+  ["Bestsellers", "/bestsellers"],
 ];
 const messages = [
   "New arrivals from the Coastal Edit",
@@ -40,8 +40,8 @@ function Announcement() {
   );
 }
 function Sections({ close }: { close?: () => void }) {
-  return links.map(([label, id]) => (
-    <a className={s.line} key={id} onClick={close} href={"/#" + id}>
+  return links.map(([label, href]) => (
+    <a className={s.line} key={href} onClick={close} href={href}>
       {label}
     </a>
   ));
@@ -84,7 +84,7 @@ function Departments({ close }: { close: () => void }) {
           );
         })}
       </div>
-      <div className="mt-6 flex gap-8 text-sm">
+      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm">
         <Link
           className="underline underline-offset-4"
           href="/shop"

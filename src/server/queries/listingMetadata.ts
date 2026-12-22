@@ -1,3 +1,4 @@
+import { departments } from "./departments";
 import { pageMeta } from "@/lib/seo";
 import { filtersSchema, slugSchema, type Params } from "@/schemas/catalog";
 import { getHome } from "./home";
@@ -7,11 +8,13 @@ export async function listingMetadata(
   slug?: string,
 ) {
   const filters = filtersSchema.parse(raw);
-  const { products, collections } = await getHome();
+  const { collections } = await getHome();
   const group =
     kind === "collections"
       ? collections.find((g) => g.slug === slug)
-      : products.find((p) => p.category?.slug === slug)?.category;
+      : kind === "category"
+        ? (await departments()).find((c) => c.slug === slug)
+        : undefined;
   if (kind !== "shop" && (!group || !slugSchema.safeParse(slug).success))
     return { robots: { index: false } };
   const path =

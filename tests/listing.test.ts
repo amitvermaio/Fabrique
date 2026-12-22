@@ -54,6 +54,30 @@ describe("catalog", () => {
     ).toBe("m");
     expect(priceMinor("19.9")).toBe(1990);
   });
+  it("limits type and discount to the same qualifying product and variant", () => {
+    const shirt = {
+      ...product,
+      type: "Shirts",
+      variants: [
+        variant,
+        {
+          ...variant,
+          id: "discounted",
+          price: 8000,
+          compare_at_price: 10000,
+          size: "M",
+        },
+      ],
+    };
+    const select = (raw: Record<string, string>) =>
+      listing([shirt], filtersSchema.parse(raw));
+    expect(
+      select({ type: "Shirts", discount: "20" }).items[0].variants[0].id,
+    ).toBe("discounted");
+    expect(select({ type: "Polos", discount: "20" }).total).toBe(0);
+    expect(select({ size: "S", discount: "1" }).total).toBe(0);
+    expect(select({ type: "Shirts", discount: "30" }).total).toBe(0);
+  });
   it("sorts before slicing and clamps pages", () => {
     const items = Array.from({ length: 14 }, (_, i) => ({
       ...product,

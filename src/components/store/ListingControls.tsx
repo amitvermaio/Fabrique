@@ -1,156 +1,310 @@
 "use client";
-import * as Dialog from "@radix-ui/react-dialog";
-import { SlidersHorizontal, X } from "lucide-react";
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { listingHref } from "@/lib/listing";
-import type { Filters } from "@/schemas/catalog";
 
-export function Sort({ path, filters }: { path: string; filters: Filters }) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+  type ReactNode,
+} from "react";
+import { ArrowLeft, ArrowRight, ChevronDown, X } from "lucide-react";
+import { listingHref, type FacetRow } from "@/lib/listing";
+import type { Filters } from "@/schemas/catalog";
+import { FilterDrawer, sortLabels } from "./FilterDrawer";
+import s from "./Listing.module.css";
+
+export function TileRail({
+  children,
+  text = false,
+}: {
+  children: ReactNode;
+  text?: boolean;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const [edges, set] = useState({ left: false, right: false });
+  useEffect(() => {
+    const node = track.current!;
+    function measure() {
+      set({
+        left: node.scrollLeft > 4,
+        right: node.scrollWidth - node.clientWidth - node.scrollLeft > 2,
+      });
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    node.addEventListener("scroll", measure);
+    const active = node.querySelector<HTMLElement>('[aria-current="page"]');
+    if (active)
+      node.scrollLeft =
+        active.offsetLeft - (node.clientWidth - active.clientWidth) / 2;
+    measure();
+    return () => {
+      observer.disconnect();
+      node.removeEventListener("scroll", measure);
+    };
+  }, [children]);
   return (
-    <label className="flex min-w-0 items-center gap-2 text-sm">
-      <span className="sr-only">Sort by</span>
-      <select
-        className="h-11 min-w-0 max-w-32 sm:max-w-44 bg-background text-sm"
-        value={filters.sort}
-        disabled={pending}
-        onChange={(e) => {
-          const sort = e.target.value as Filters["sort"];
-          start(() =>
-            router.push(listingHref(path, { ...filters, sort, page: 1 })),
-          );
-        }}
-      >
-        <option value="featured">{filters.q ? "Relevance" : "Featured"}</option>
-        <option value="newest">Newest</option>
-        <option value="price-low">Price: low to high</option>
-        <option value="price-high">Price: high to low</option>
-        <option value="rating">Highest rated</option>
-      </select>
-    </label>
+    <nav
+      className={text ? s.tabRail : "relative"}
+      aria-label={text ? "Product types" : "Browse product types"}
+    >
+      <div ref={track} className={text ? s.tabs : s.rail}>
+        {children}
+      </div>
+      {(["left", "right"] as const).map(
+        (side) =>
+          edges[side] && (
+            <button
+              key={side}
+              type="button"
+              className={s.step}
+              style={{ [side]: 0 }}
+              aria-label={side === "left" ? "Previous types" : "More types"}
+              onClick={() => {
+                const node = track.current!;
+                node.scrollBy({
+                  left: node.clientWidth * 0.8 * (side === "left" ? -1 : 1),
+                  behavior: matchMedia("(prefers-reduced-motion: reduce)")
+                    .matches
+                    ? "instant"
+                    : "smooth",
+                });
+              }}
+            >
+              {side === "left" ? (
+                <ArrowLeft size={17} />
+              ) : (
+                <ArrowRight size={17} />
+              )}
+            </button>
+          ),
+      )}
+    </nav>
   );
 }
+
 type Props = {
   path: string;
+  heading: string;
   filters: Filters;
-  options: Record<"size" | "color" | "brand", string[]>;
+  tabs: { name: string; count: number }[];
+  rows: FacetRow[];
+  total: number;
+  clear: string;
+  children: ReactNode;
 };
-function Form({ path, filters: f, options }: Props) {
+
+function chips(f: Filters) {
   return (
-    <form method="get" action={path} className="text-sm">
-      {f.q && <input type="hidden" name="q" value={f.q} />}
-      <input type="hidden" name="sort" value={f.sort} />
-      <label className="flex min-h-12 items-center gap-3">
-        <input
-          className="size-4 accent-foreground"
-          type="checkbox"
-          name="stock"
-          value="1"
-          defaultChecked={!!f.stock}
+    [
+      "type",
+      "size",
+      "color",
+      "brand",
+      "min",
+      "max",
+      "rating",
+      "stock",
+      "discount",
+    ] as const
+  ).flatMap((key) => {
+    const current = f[key];
+    return (Array.isArray(current) ? current : current ? [current] : []).map(
+      (value) => ({
+        key: key + "-" + value,
+        label:
+          key === "stock"
+            ? "In stock"
+            : key === "discount"
+              ? value === "1"
+                ? "On sale"
+                : value + "% off or more"
+              : key === "rating"
+                ? value + "★ & up"
+                : key === "min"
+                  ? "From ₹" + value
+                  : key === "max"
+                    ? "Up to ₹" + value
+                    : value,
+        next: {
+          ...f,
+          page: 1,
+          [key]: Array.isArray(current)
+            ? current.filter((v) => v !== value)
+            : undefined,
+        },
+      }),
+    );
+  });
+}
+
+const viewKey = "fabrique-view";
+
+function subscribeView(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(viewKey, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(viewKey, onChange);
+  };
+}
+function readView() {
+  try {
+    const raw = localStorage.getItem(viewKey);
+    if (raw && /^[12],[234]$/.test(raw)) return raw;
+  } catch {
+    /* Storage may be disabled. */
+  }
+  return "2,4";
+}
+export function ListingControls({
+  path,
+  heading,
+  filters: f,
+  tabs,
+  rows,
+  total,
+  clear,
+  children,
+}: Props) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [fallback, setFallback] = useState<string>();
+  const saved = useSyncExternalStore(subscribeView, readView, () => "2,4");
+  const [small, large] = (fallback ?? saved).split(",").map(Number);
+  const view = { small, large };
+  function choose(key: "small" | "large", n: number) {
+    const next = { ...view, [key]: n };
+    const memoryView = [next.small, next.large].join(",");
+    try {
+      localStorage.setItem(viewKey, memoryView);
+    } catch {
+      setFallback(memoryView);
+    }
+    window.dispatchEvent(new Event(viewKey));
+  }
+  const selected = chips(f);
+  const sorts = sortLabels(path, f.q);
+  const update = (next: Filters) =>
+    start(() =>
+      router.push(listingHref(path, { ...next, page: 1 }), { scroll: false }),
+    );
+  return (
+    <div data-small={view.small} data-large={view.large} className={s.results}>
+      <div className={s.bar}>
+        <FilterDrawer
+          heading={heading}
+          filters={f}
+          rows={rows}
+          count={selected.length}
+          total={total}
+          apply={update}
+          sorts={sorts}
         />
-        In stock only
-      </label>
-      {(["size", "color", "brand"] as const).map((key) => (
-        <details
-          key={key}
-          open={key === "size" || f[key].length > 0}
-          className="border-t py-4"
-        >
-          <summary className="cursor-pointer font-medium capitalize">
-            {key}
-          </summary>
-          <div className="mt-4 flex max-h-60 flex-wrap gap-2 overflow-auto p-1">
-            {options[key].map((value) => (
-              <label
-                key={value}
-                className="relative flex min-h-10 min-w-10 cursor-pointer items-center justify-center border border-input hover:border-foreground px-3 has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
-              >
-                <input
-                  type="checkbox"
-                  name={key}
-                  value={value}
-                  defaultChecked={f[key].includes(value)}
-                  className="sr-only"
-                />
-                {value}
-              </label>
-            ))}
-          </div>
-        </details>
-      ))}
-      <fieldset className="border-t py-4">
-        <legend className="float-left mb-3 w-full font-medium">
-          Price (₹)
-        </legend>
-        <div className="flex gap-2">
-          {(["min", "max"] as const).map((key) => (
-            <input
-              key={key}
-              type="number"
-              aria-label={key === "min" ? "Minimum price" : "Maximum price"}
-              placeholder={key === "min" ? "Min" : "Max"}
-              className="h-11 min-w-0 w-1/2 border px-2"
-              min="0"
-              max="9999999"
-              step="0.01"
-              name={key}
-              defaultValue={f[key]}
+        <TileRail text>
+          {[
+            { name: "", count: tabs.reduce((sum, t) => sum + t.count, 0) },
+            ...tabs,
+          ].map(({ name, count }) => (
+            <Link
+              key={name}
+              prefetch={false}
+              scroll={false}
+              aria-current={
+                (name ? f.type.includes(name) : !f.type.length)
+                  ? "page"
+                  : undefined
+              }
+              href={listingHref(path, {
+                ...f,
+                type: name ? [name] : [],
+                page: 1,
+              })}
+            >
+              {name || "All"} <span>({count})</span>
+            </Link>
+          ))}
+        </TileRail>
+        <div className={s.actions}>
+          <label className="relative flex min-w-0 items-center">
+            <select
+              aria-label="Sort by"
+              disabled={pending}
+              className="h-11 w-full max-w-[9.5rem] appearance-none truncate bg-background pr-5 text-sm!"
+              value={f.sort}
+              onChange={(e) =>
+                update({ ...f, sort: e.target.value as Filters["sort"] })
+              }
+            >
+              {sorts.map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-0"
+              size={15}
             />
+          </label>
+          {(["small", "large"] as const).map((key) => (
+            <div
+              key={key}
+              role="group"
+              aria-label="View"
+              className={key === "small" ? s.small : s.large}
+            >
+              <span className="mr-1 hidden sm:inline">View</span>
+              {(key === "large" ? [2, 3, 4] : [1, 2]).map((n) => (
+                <button
+                  type="button"
+                  key={n}
+                  aria-label={n + (n === 1 ? " column" : " columns")}
+                  title={n + " columns"}
+                  aria-pressed={view[key] === n}
+                  onClick={() => choose(key, n)}
+                >
+                  <span aria-hidden="true">
+                    {Array.from({ length: n }, (_, i) => (
+                      <i key={i} />
+                    ))}
+                  </span>
+                </button>
+              ))}
+            </div>
           ))}
         </div>
-      </fieldset>
-      <label className="block border-t py-4 font-medium">
-        Rating
-        <select
-          name="rating"
-          defaultValue={f.rating ?? ""}
-          className="mt-3 block h-11 w-full border bg-background px-2 font-normal"
-        >
-          <option value="">All ratings</option>
-          {[5, 4, 3, 2, 1].map((n) => (
-            <option key={n} value={n}>
-              {n} stars &amp; up
-            </option>
+      </div>
+      {selected.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+          {selected.map((chip) => (
+            <Link
+              prefetch={false}
+              scroll={false}
+              key={chip.key}
+              className="inline-flex min-h-9 max-w-full items-center gap-2 rounded-full bg-muted px-3 wrap-anywhere hover:underline"
+              aria-label={"Remove " + chip.label}
+              href={listingHref(path, chip.next)}
+            >
+              {chip.label}
+              <X size={14} />
+            </Link>
           ))}
-        </select>
-      </label>
-      <Button className="w-full">Apply filters</Button>
-    </form>
-  );
-}
-export function ListingControls(props: Props) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <aside className="hidden lg:block">
-        <Form {...props} />
-      </aside>
-      <Dialog.Root open={open} onOpenChange={setOpen}>
-        <Dialog.Trigger className="flex h-11 items-center gap-2 text-sm lg:hidden">
-          <SlidersHorizontal size={16} />
-          Filters
-        </Dialog.Trigger>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
-          <Dialog.Content
-            aria-describedby={undefined}
-            className="fixed inset-y-0 left-0 z-50 w-[min(90vw,24rem)] overflow-auto bg-background p-6"
+          <Link
+            prefetch={false}
+            className="p-2 underline underline-offset-4"
+            href={clear}
           >
-            <div className="mb-4 flex items-center justify-between">
-              <Dialog.Title className="font-display text-4xl">
-                Filters
-              </Dialog.Title>
-              <Dialog.Close aria-label="Close filters" className="p-3">
-                <X />
-              </Dialog.Close>
-            </div>
-            <Form {...props} />
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
-    </>
+            Clear all
+          </Link>
+        </div>
+      )}
+      <div aria-busy={pending} className="pt-5 aria-busy:opacity-60">
+        {children}
+      </div>
+    </div>
   );
 }

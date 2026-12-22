@@ -10,8 +10,9 @@ import styles from "./Footer.module.css";
 const groups = {
   Shop: {
     "All pieces": "/shop",
-    "New arrivals": "/#arrivals",
-    Bestsellers: "/#bestsellers",
+    "New arrivals": "/new-arrivals",
+    Bestsellers: "/bestsellers",
+    Sale: "/sale",
     Compare: "/compare",
   },
   "Customer care": {
