@@ -14,7 +14,7 @@ async function lookup(id: string) {
   const { data, error } = await serviceClient()
     .from("orders")
     .select(
-      "id,user_id,status,created_at,subtotal,discount,tax,included_tax,shipping,total,currency,order_items(product_name,color,size,quantity,price),payments(status),checkout_attempts!inner(access_token,guest_cart,session_id,expires_at,mail_sent_at)",
+      "id,user_id,status,created_at,subtotal,discount,tax,included_tax,shipping,total,currency,order_items(variant_id,product_name,color,size,quantity,price),payments(status),checkout_attempts!inner(access_token,guest_cart,session_id,expires_at,mail_sent_at)",
     )
     .eq("id", id)
     .maybeSingle();

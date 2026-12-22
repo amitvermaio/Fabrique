@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { CatalogImage } from "./CatalogImage";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { HomeData } from "@/server/queries/home";
@@ -30,10 +30,9 @@ export function Collections({ groups }: { groups: HomeData["collections"] }) {
                 href={"/collections/" + slug}
               >
                 <div className="absolute inset-0 -z-10 scale-[1.01] motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105">
-                  <Image
+                  <CatalogImage
                     src="/collections.png"
                     alt=""
-                    fill
                     sizes="(max-width:640px) 110vw, 85vw"
                     className="object-cover"
                     style={{ objectPosition: index * 50 + "% center" }}

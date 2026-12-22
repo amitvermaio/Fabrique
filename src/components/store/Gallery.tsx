@@ -9,7 +9,7 @@ import {
 import dynamic from "next/dynamic";
 import { Box, ZoomIn, ZoomOut } from "lucide-react";
 import type { Product } from "@/lib/catalog";
-import { ProductPhoto } from "./ProductCard";
+import { ProductPhoto } from "./CatalogImage";
 import { Modal } from "./Modal";
 const Garment = dynamic(() => import("@/components/3d/Garment"), {
   ssr: false,

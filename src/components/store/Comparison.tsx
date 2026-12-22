@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { money, type Product } from "@/lib/catalog";
 import { useDiscovery } from "@/store/discovery";
-import { ProductPhoto } from "./ProductCard";
+import { ProductPhoto } from "./CatalogImage";
 export function Comparison({ products }: { products: Product[] }) {
   const { compared, toggle, loaded } = useDiscovery();
   const items = compared.flatMap(

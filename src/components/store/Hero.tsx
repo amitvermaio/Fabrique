@@ -11,7 +11,7 @@ import { useAnimate } from "framer-motion/mini";
 import { campaigns } from "@/lib/campaigns";
 import styles from "./Hero.module.css";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { CatalogImage } from "./CatalogImage";
 import dynamic from "next/dynamic";
 import { Pause, Play } from "lucide-react";
 import { useShopping } from "@/store/shopping";
@@ -331,10 +331,9 @@ function Photos({ index, running }: { index: number; running: boolean }) {
                 animationPlayState: active ? undefined : "paused",
               }}
             >
-              <Image
+              <CatalogImage
                 src={item.image}
                 alt={item.alt}
-                fill
                 sizes={
                   item.layout === "split"
                     ? "(min-width: 768px) 54vw, 100vw"
@@ -345,7 +344,7 @@ function Photos({ index, running }: { index: number; running: boolean }) {
                 loading={i === 0 ? undefined : "lazy"}
                 style={{ objectPosition: item.focus }}
                 className="object-cover"
-                onLoad={() =>
+                onSettled={() =>
                   setLoaded((old) => (old.includes(i) ? old : [...old, i]))
                 }
               />

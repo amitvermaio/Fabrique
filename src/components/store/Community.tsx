@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { CatalogImage } from "./CatalogImage";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -237,24 +237,26 @@ export function Community({ id, data }: { id: string; data: CommunityData }) {
               <Modal
                 title="Review photo"
                 trigger={
-                  <button className="mt-3">
-                    <Image
+                  <button className="relative mt-3 size-[90px]">
+                    <CatalogImage
                       unoptimized
                       src={"/api/reviews/" + r.id + "/photo"}
-                      width={90}
-                      height={90}
+                      sizes="90px"
+                      className="object-cover"
                       alt="Open review photo"
                     />
                   </button>
                 }
               >
-                <Image
-                  unoptimized
-                  src={"/api/reviews/" + r.id + "/photo"}
-                  width={900}
-                  height={900}
-                  alt="Customer photo"
-                />
+                <div className="relative aspect-square w-full">
+                  <CatalogImage
+                    unoptimized
+                    src={"/api/reviews/" + r.id + "/photo"}
+                    sizes="(max-width: 900px) 100vw, 900px"
+                    className="object-contain"
+                    alt="Customer photo"
+                  />
+                </div>
               </Modal>
             )}
             <Post

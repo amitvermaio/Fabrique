@@ -1,3 +1,4 @@
+import { OrderThumbnail } from "@/components/store/OrderThumbnail";
 import Link from "next/link";
 import { money } from "@/lib/catalog";
 import { orders } from "@/server/queries/account";
@@ -28,11 +29,16 @@ export default async function Page() {
               {o.status.replaceAll("_", " ")}
             </span>
           </div>
-          <p>
-            {o.order_items
-              .map((i) => i.product_name + " × " + i.quantity)
-              .join(", ")}
-          </p>
+          <ul className="space-y-3">
+            {o.order_items.map((i) => (
+              <li key={i.variant_id} className="flex items-center gap-3">
+                <OrderThumbnail item={i} />
+                <span>
+                  {i.product_name} × {i.quantity}
+                </span>
+              </li>
+            ))}
+          </ul>
           <div className="flex justify-between text-sm">
             <strong>{o.total !== null && money(o.total, o.currency)}</strong>
             <span className="underline">View order</span>

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
+import { CatalogImage } from "./CatalogImage";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Menu, X, Search, Heart, ShoppingBag, UserRound } from "lucide-react";
 import { useSelectedLayoutSegment } from "next/navigation";
@@ -61,25 +61,20 @@ function Departments({ close }: { close: () => void }) {
             >
               <div className="relative aspect-[5/4] overflow-hidden bg-[#eae6e1] lg:aspect-[3/2]">
                 {i < 2 ? (
-                  <Image
+                  <CatalogImage
                     src={i ? "/hero/blue-hour.webp" : "/hero/dusk.webp"}
                     alt=""
-                    fill
                     sizes="(max-width:1023px) 46vw,23vw"
                     className="object-cover motion-safe:transition-transform group-hover:scale-105"
                     style={{ objectPosition: i ? "27% center" : "78% center" }}
                   />
                 ) : (
-                  <div className="absolute left-1/2 top-1/2 h-full aspect-[4/5] -translate-1/2 overflow-hidden">
-                    <div className="absolute h-[200%] w-[500%]">
-                      <Image
-                        src={"/catalog/" + slug + ".png"}
-                        alt=""
-                        fill
-                        sizes="(max-width:1023px) 135vw, 60vw"
-                      />
-                    </div>
-                  </div>
+                  <CatalogImage
+                    crop={{ kind: "department", index: 0 }}
+                    src={"/catalog/" + slug + ".png"}
+                    alt=""
+                    sizes="(max-width:1023px) 135vw, 60vw"
+                  />
                 )}
               </div>
               <span className="mt-2 block font-display text-2xl group-hover:underline">

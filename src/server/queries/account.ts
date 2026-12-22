@@ -34,7 +34,7 @@ export async function orders() {
   const { data, error } = await db
     .from("orders")
     .select(
-      "id,status,total,currency,created_at,order_items(product_name,quantity)",
+      "id,status,total,currency,created_at,order_items(variant_id,product_name,quantity)",
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });

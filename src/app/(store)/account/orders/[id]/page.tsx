@@ -1,3 +1,4 @@
+import { OrderThumbnail } from "@/components/store/OrderThumbnail";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { customerOrder } from "@/server/queries/account";
@@ -101,13 +102,18 @@ export default async function OrderPage({
       <ul className="divide-y border-b">
         {order.order_items.map((i) => (
           <li key={i.id} className="py-4">
-            <div className="flex justify-between gap-5">
-              <strong>{i.product_name}</strong>
-              {format(i.quantity * i.price)}
+            <div className="flex items-center gap-3">
+              <OrderThumbnail item={i} />
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between gap-5">
+                  <strong>{i.product_name}</strong>
+                  {format(i.quantity * i.price)}
+                </div>
+                <p className="text-sm">
+                  {i.size} · {i.color} · Qty {i.quantity}
+                </p>
+              </div>
             </div>
-            <p className="text-sm">
-              {i.size} · {i.color} · Qty {i.quantity}
-            </p>
             {i.returns.map((r) => (
               <div className="mt-3 border-l pl-4 text-sm" key={r.id}>
                 <p className="capitalize">

@@ -1,0 +1,70 @@
+.frame,
+.tile,
+.photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.frame {
+  container-type: size;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  background: #f1f1ef;
+  color: #c7c8c5;
+  font:
+    400 48cqmin/1 var(--font-editorial),
+    serif;
+  letter-spacing: normal;
+  user-select: none;
+}
+
+.photo {
+  opacity: 0;
+}
+
+.frame[data-image-state="loaded"] .photo {
+  opacity: 1;
+}
+
+.frame[data-image-state="loaded"] .tile {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .frame[data-image-state="loading"] .tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      transparent 30%,
+      #ffffff45 43%,
+      #ffffffbd 50%,
+      #ffffff45 57%,
+      transparent 70%
+    );
+    animation: gloss 1.8s ease-in-out infinite;
+  }
+
+  .frame[data-image-state="loaded"] .photo {
+    transition: opacity 240ms ease-out;
+  }
+
+  .frame[data-image-state="loaded"] .tile {
+    transition: visibility 0s 240ms;
+  }
+}
+
+@keyframes gloss {
+  from {
+    transform: translateY(calc(-100% - 20cqw)) skewY(-20deg);
+  }
+  to {
+    transform: translateY(calc(100% + 20cqw)) skewY(-20deg);
+  }
+}

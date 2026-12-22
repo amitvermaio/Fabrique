@@ -3,7 +3,7 @@ import { CompareToggle } from "./CompareToggle";
 import { urgency } from "@/lib/discovery";
 import { useState, type PointerEvent } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { ProductPhoto } from "./CatalogImage";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Eye, Heart, Star, X } from "lucide-react";
 import { toast } from "sonner";
@@ -11,63 +11,6 @@ import { Button } from "@/components/ui/button";
 import { money, type Product, type Variant } from "@/lib/catalog";
 import { useShopping } from "@/store/shopping";
 
-export function ProductPhoto({
-  product,
-  lead = false,
-}: {
-  product: Product;
-  lead?: boolean;
-}) {
-  const [attempt, setAttempt] = useState(0);
-  if (product.demoPhoto && attempt === 0) {
-    const { sheet, index } = product.demoPhoto;
-    return (
-      <span className="absolute inset-0 grid place-items-center overflow-hidden bg-[#eae6e1] [container-type:size]">
-        <span className="relative block aspect-[4/5] w-[min(100cqw,80cqh)] overflow-hidden">
-          <span
-            className="absolute h-[200%] w-[500%]"
-            style={{
-              left: -(index % 5) * 100 + "%",
-              top: index >= 5 ? "-100%" : "0%",
-            }}
-          >
-            <Image
-              src={sheet}
-              fill
-              sizes="(max-width: 767px) 650px, 1100px"
-              preload={lead}
-              fetchPriority={lead ? "high" : undefined}
-              alt={product.name}
-              onError={() => setAttempt(1)}
-            />
-          </span>
-        </span>
-      </span>
-    );
-  }
-  const photo = product.image ? new URL(product.image) : null;
-  if (photo && attempt === 1) {
-    photo.searchParams.set("w", "480");
-    photo.searchParams.set("q", "70");
-  }
-  return !photo || attempt >= 2 ? (
-    <span className="absolute inset-0 grid place-items-center bg-muted font-display text-lg">
-      Image unavailable
-    </span>
-  ) : (
-    <Image
-      key={attempt}
-      preload={lead}
-      fetchPriority={lead ? "high" : undefined}
-      src={photo.href}
-      alt={product.name}
-      fill
-      sizes="(max-width: 768px) 50vw, 30vw"
-      className="object-cover"
-      onError={() => setAttempt(attempt + 1)}
-    />
-  );
-}
 function Price({ variant: v }: { variant: Variant }) {
   return (
     <span className="flex flex-wrap gap-x-2 text-sm font-medium tabular-nums">

@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { useShopping } from "@/store/shopping";
 import { money, type Product } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
-import { ProductCard, ProductPhoto } from "./ProductCard";
+import { ProductCard } from "./ProductCard";
+import { ProductPhoto } from "./CatalogImage";
 
 type Props = { products: Product[]; drawer?: boolean };
 const link = "inline-block py-2 text-sm underline underline-offset-4";

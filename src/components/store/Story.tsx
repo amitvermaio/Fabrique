@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage } from "./CatalogImage";
 import { Star } from "lucide-react";
 import type { HomeData } from "@/server/queries/home";
 
@@ -13,23 +13,13 @@ const scenes = [
 function Scene({ index }: { index: number }) {
   return (
     <div className="relative aspect-square overflow-hidden bg-muted">
-      <div
-        className="absolute h-[200%] w-[300%] scale-[1.015]"
-        style={{
-          left: -(index % 3) * 100 + "%",
-          top: index > 2 ? "-100%" : "0%",
-          transformOrigin:
-            (index % 3) * 50 + "% " + (index > 2 ? 100 : 0) + "%",
-        }}
-      >
-        <Image
-          src="/journal.png"
-          alt={scenes[index]}
-          sizes="(max-width: 640px) 100vw, 75vw"
-          fill
-          className="object-cover"
-        />
-      </div>
+      <CatalogImage
+        crop={{ kind: "journal", index }}
+        src="/journal.png"
+        alt={scenes[index]}
+        sizes="(max-width: 640px) 100vw, 75vw"
+        className="object-cover"
+      />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { OrderThumbnail } from "@/components/store/OrderThumbnail";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ownedOrder } from "@/server/queries/orders";
@@ -60,7 +61,8 @@ export async function OrderDetails({
       <ul className="divide-y border-y">
         {order.order_items.map((i, index) => (
           <li key={index} className="flex justify-between gap-4 py-5">
-            <div>
+            <OrderThumbnail item={i} />
+            <div className="min-w-0 flex-1">
               {i.product_name}
               <p className="text-sm text-muted-foreground">
                 {i.size} · {i.color} · Qty {i.quantity}

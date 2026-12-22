@@ -28,3 +28,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | 0022 | [Full footer wordmark and Stripe payment line](0022-footer-wordmark-fit.md) | 2026-12-22 | Documents the complete signature within shared gutters, the lock and payment text, and four responsive checks. |
 | 0023 | [Outfit for the footer wordmark](0023-footer-outfit.md) | 2026-12-22 | Scopes Outfit to the bottom signature and reduces its responsive bottom padding by 25%. |
 | 0024 | [Repeating footer wordmark shine](0024-wordmark-shine.md) | 2026-12-22 | Covers the five-second highlight cycle, off-screen pause and static reduced-motion fallback. |
+| 0025 | [Shared storefront catalog images](0025-catalog-images.md) | 2026-12-22 | Explains reusable image states, crop handling, order thumbnails, motion and accessibility. |
