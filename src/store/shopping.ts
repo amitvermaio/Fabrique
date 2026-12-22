@@ -18,6 +18,24 @@ type Shopping = Basket &
     send: (action: Action) => Promise<boolean>;
   };
 const key = "fabrique-shopping-v1";
+// HTTP on a LAN has getRandomValues but may lack the secure-context UUID API.
+function newGuestToken() {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
+}
+
 let memory: { state: Basket; token: string } | null = null;
 async function loadGuest() {
   try {
@@ -34,7 +52,7 @@ async function loadGuest() {
   }
 }
 function saveGuest(state: Basket) {
-  memory = { state, token: crypto.randomUUID() };
+  memory = { state, token: newGuestToken() };
   try {
     localStorage.setItem(key, JSON.stringify(memory));
   } catch {
@@ -92,7 +110,7 @@ export const useShopping = create<Shopping>((set, get) => ({
           action,
           viewer,
           guest: guest?.state ?? null,
-          token: guest?.token ?? crypto.randomUUID(),
+          token: guest?.token ?? newGuestToken(),
         });
         if (scope !== generation) return false;
         if (!result.ok) throw Error(result.error);

@@ -30,3 +30,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | 0024 | [Repeating footer wordmark shine](0024-wordmark-shine.md) | 2026-12-22 | Covers the five-second highlight cycle, off-screen pause and static reduced-motion fallback. |
 | 0025 | [Shared storefront catalog images](0025-catalog-images.md) | 2026-12-22 | Explains reusable image states, crop handling, order thumbnails, motion and accessibility. |
 | 0026 | [Shared storefront listings and filters](0026-catalog-listings.md) | 2026-12-22 | Covers product-type navigation, responsive grid controls, live drawer counts, promotion listings and the static shell fix. |
+| 0027 | [Phone controls on the development network URL](0027-lan-phone-controls.md) | 2026-12-22 | Explains the exact development host list, HTTP guest tokens and touch verification over the LAN. |
