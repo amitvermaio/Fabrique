@@ -23,8 +23,8 @@ export function FooterWordmark() {
     return () => observer.disconnect();
   }, []);
   return (
-    <div ref={mark} aria-hidden="true" className={styles.mark}>
-      <svg viewBox="0 0 1000 189" width="100%" className="block">
+    <div ref={mark} aria-hidden="true" className={`${styles.mark} px-gutter`}>
+      <svg viewBox="0 0 1000 340" width="100%" className="block">
         <defs>
           <linearGradient id="satin" x2="1" y2=".35">
             <stop stopColor="#555754" />
@@ -40,10 +40,9 @@ export function FooterWordmark() {
           </linearGradient>
           <clipPath id="signature">
             <text
-              x="-5"
-              y="198"
-              fontSize="267"
-              letterSpacing="-5"
+              x="0"
+              y="235"
+              fontSize="308"
               textLength="1000"
               lengthAdjust="spacingAndGlyphs"
             >
@@ -52,11 +51,11 @@ export function FooterWordmark() {
           </clipPath>
         </defs>
         <g clipPath="url(#signature)">
-          <rect width="1000" height="200" fill="url(#satin)" />
+          <rect width="1000" height="340" fill="url(#satin)" />
           <rect
             className={styles.light}
             width="290"
-            height="200"
+            height="340"
             fill="url(#glint)"
           />
         </g>

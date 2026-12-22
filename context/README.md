@@ -25,3 +25,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | 0019 | [Light-only storefront and owner studio](0019-light-only.md) | 2026-12-22 | Records the owner decision, shared palette, initial rendering, removed controls and documentation corrections. |
 | 0020 | [Storefront footer](0020-storefront-footer.md) | 2026-12-22 | Covers the shared signup, navigation, sharing links, payment badges and cropped serif signature with a one-time light sweep. |
 | 0021 | [Checks by change type](0021-change-based-checks.md) | 2026-12-22 | Aligns the hard rules and Git workflow with the new UI, documentation and business logic check requirements. |
+| 0022 | [Full footer wordmark and Stripe payment line](0022-footer-wordmark-fit.md) | 2026-12-22 | Documents the complete signature within shared gutters, the lock and payment text, and four responsive checks. |

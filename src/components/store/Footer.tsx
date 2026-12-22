@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, LockKeyhole } from "lucide-react";
 import { absolute } from "@/lib/seo";
 import { storeInfo } from "@/server/queries/storeInfo";
 import { CookieSettings } from "./CookiePreferences";
@@ -36,57 +36,6 @@ const shares = {
   Facebook: "https://www.facebook.com/sharer/sharer.php?u=" + url,
   LinkedIn: "https://www.linkedin.com/sharing/share-offsite/?url=" + url,
 };
-
-function CardMarks() {
-  return (
-    <svg
-      width="144"
-      height="26"
-      viewBox="0 0 144 26"
-      role="img"
-      aria-label="Visa, Mastercard and American Express"
-    >
-      {[0, 50, 100].map((x) => (
-        <rect
-          key={x}
-          x={x + 0.5}
-          y=".5"
-          width="43"
-          height="25"
-          rx="4"
-          stroke="currentColor"
-          strokeOpacity=".42"
-          fill="none"
-        />
-      ))}
-      <g fill="currentColor">
-        <text
-          x="22"
-          y="18"
-          textAnchor="middle"
-          fontFamily="Arial, sans-serif"
-          fontSize="14"
-          fontWeight="900"
-          fontStyle="italic"
-        >
-          VISA
-        </text>
-        <circle cx="67" cy="13" r="8" />
-        <circle cx="77" cy="13" r="8" opacity=".6" />
-        <text
-          x="122"
-          y="17"
-          textAnchor="middle"
-          fontFamily="Arial, sans-serif"
-          fontSize="12"
-          fontWeight="900"
-        >
-          AMEX
-        </text>
-      </g>
-    </svg>
-  );
-}
 
 export async function Footer() {
   const info = await storeInfo();
@@ -145,12 +94,13 @@ export async function Footer() {
             ))}
           </nav>
         </div>
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-white/20 py-5 text-xs lg:mt-16 lg:py-8">
+        <div className="mt-10 grid grid-cols-[1fr_auto] items-center gap-3 border-t border-white/20 pt-5 text-xs sm:grid-cols-[1fr_auto_1fr] lg:mt-16 lg:pt-8">
           <span>© 2026 {info.name}</span>
-          <div className="order-first w-full sm:order-none sm:ml-auto sm:w-auto sm:mr-6">
-            <CardMarks />
-          </div>
-          <a href="#top" className="gap-2">
+          <p className="col-span-2 row-start-1 flex items-center justify-center gap-2 sm:col-span-1 sm:col-start-2">
+            <LockKeyhole size={14} aria-hidden="true" /> Secure payments powered
+            by Stripe
+          </p>
+          <a href="#top" className="justify-self-end gap-2">
             Back to top <ArrowUp size={15} />
           </a>
         </div>

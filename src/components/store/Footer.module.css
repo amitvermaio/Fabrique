@@ -23,7 +23,8 @@
 
 .mark {
   font-family: var(--font-editorial), serif;
-  overflow: hidden;
+  line-height: 1;
+  padding-block: clamp(0.75rem, 1.5vw, 2rem) clamp(1rem, 3vw, 4rem);
   user-select: none;
   pointer-events: none;
 }
@@ -40,6 +41,6 @@
 
 @keyframes sheen {
   to {
-    transform: translateX(1100px) skewX(-23deg);
+    transform: translateX(1160px) skewX(-23deg);
   }
 }
