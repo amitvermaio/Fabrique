@@ -92,7 +92,7 @@ export function Testimonials({
 }
 export function Journal() {
   return (
-    <section aria-label="Fabrique gallery">
+    <section id="gallery" aria-label="Fabrique gallery">
       <h2 className="mb-6 text-center font-display text-3xl">
         Fabrique in focus
       </h2>

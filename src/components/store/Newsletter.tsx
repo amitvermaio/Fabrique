@@ -1,25 +1,21 @@
 "use client";
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 import { subscribe } from "@/server/actions/newsletter";
 
-export function Newsletter({ code }: { code?: string }) {
+export function Newsletter() {
   const [message, setMessage] = useState("");
   const [invalid, setInvalid] = useState(false);
   const [pending, setPending] = useState(false);
   return (
-    <section className="grid gap-8 bg-muted px-gutter py-section md:grid-cols-2 md:items-center">
+    <section className="max-w-md">
       <div>
-        <h2 className="editorial">Letters from Fabrique</h2>
-        <p className="mt-3 text-muted-foreground">
-          New collections, styling notes and early access by email.{" "}
-          {code && (
-            <>
-              Join for welcome code <strong>{code}</strong>. Offer limits apply.
-            </>
-          )}{" "}
+        <h2 className="font-display text-[clamp(2rem,2.8vw,2.75rem)] leading-tight tracking-tight text-[#f6f4ef]">
+          Letters from Fabrique
+        </h2>
+        <p className="mt-3 max-w-sm leading-6">
+          Get styling notes and a first look at new collections by email.
           Unsubscribe anytime.
         </p>
       </div>
@@ -60,9 +56,9 @@ export function Newsletter({ code }: { code?: string }) {
           }
         }}
       >
-        <div className="flex border-b border-foreground">
+        <div className="mt-5 flex gap-3 border-b border-white/60 text-white focus-within:border-white">
           <input
-            className="h-14 min-w-0 flex-1 bg-transparent placeholder:text-muted-foreground"
+            className="h-12 min-w-0 flex-1 bg-transparent text-base placeholder:text-[#c7c8c3]"
             placeholder="Your email address"
             type="email"
             name="email"
@@ -74,9 +70,9 @@ export function Newsletter({ code }: { code?: string }) {
           />
           <button
             disabled={pending}
-            className="flex items-center gap-3 text-sm font-medium"
+            className="text-sm font-medium disabled:opacity-70"
           >
-            {pending ? "Joining…" : "Subscribe"} <ArrowRight size={18} />
+            {pending ? "Joining…" : "Subscribe"}
           </button>
         </div>
         <p role="status" id="newsletter-message" className="mt-2 text-sm">

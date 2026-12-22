@@ -9,7 +9,6 @@ import { Hero } from "@/components/store/Hero";
 import { Collections } from "@/components/store/Collections";
 import { ProductShelf } from "@/components/store/ProductShelf";
 import { Story, Testimonials, Journal } from "@/components/store/Story";
-import { Newsletter } from "@/components/store/Newsletter";
 import { Reveal } from "@/components/shared/Reveal";
 import { getHome } from "@/server/queries/home";
 import { money } from "@/lib/catalog";
@@ -98,7 +97,6 @@ async function Catalog() {
       <Reveal>
         <Journal />
       </Reveal>
-      <Newsletter code={offer?.code} />
     </>
   );
 }

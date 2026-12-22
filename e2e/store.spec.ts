@@ -72,7 +72,10 @@ test("navigation, search and newsletter validation", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("navigation").getByText("New arrivals").click();
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "New arrivals" })
+    .click();
   await expect(page).toHaveURL(/#arrivals$/);
   await expect(page.locator("#arrivals")).toBeInViewport();
   await page.evaluate(() => window.scrollBy(0, -400));
@@ -140,5 +143,43 @@ test("campaign renders across device sizes", async ({ page, isMobile }) => {
   if (!isMobile && capable) {
     await page.getByRole("button", { name: "Pause animation" }).click();
     await expect(page.locator("canvas")).toHaveCount(0);
+  }
+});
+
+test("footer signature respects motion and spans the page", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({
+    reducedMotion: isMobile ? "reduce" : "no-preference",
+  });
+  await page.goto("/shop");
+  const footer = page.getByRole("contentinfo");
+  await expect(
+    footer.getByRole("textbox", { name: "Newsletter email" }),
+  ).toBeVisible();
+  const signature = footer
+    .locator('[aria-hidden="true"]')
+    .filter({ hasText: "Fabrique" });
+  const light = signature.locator("rect").last();
+  await signature.scrollIntoViewIfNeeded();
+  expect(
+    await signature.evaluate(
+      (node) =>
+        node.clientWidth === document.documentElement.clientWidth &&
+        document.documentElement.scrollWidth === node.clientWidth,
+    ),
+  ).toBe(true);
+  if (isMobile) {
+    await expect(light).toHaveCSS("animation-name", "none");
+  } else {
+    await expect(light).not.toHaveCSS("animation-name", "none");
+    await light.evaluate((node) =>
+      node.getAnimations().forEach((a) => a.finish()),
+    );
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(signature).not.toBeInViewport();
+    await signature.scrollIntoViewIfNeeded();
+    expect(await light.evaluate((node) => node.getAnimations().length)).toBe(0);
   }
 });

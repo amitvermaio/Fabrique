@@ -1,0 +1,45 @@
+.footer {
+  background: #222423;
+  color: #c7c8c3;
+}
+
+.footer a,
+.footer button {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  text-underline-offset: 0.28em;
+}
+
+.footer :is(a, button):hover {
+  color: white;
+  text-decoration: underline;
+}
+
+.footer :focus-visible {
+  outline-color: #f6f4ef;
+  box-shadow: none;
+}
+
+.mark {
+  font-family: var(--font-editorial), serif;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+
+.light {
+  transform: translateX(-320px) skewX(-23deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sweep .light {
+    animation: sheen 4.8s ease-in-out;
+  }
+}
+
+@keyframes sheen {
+  to {
+    transform: translateX(1100px) skewX(-23deg);
+  }
+}

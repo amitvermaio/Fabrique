@@ -23,3 +23,4 @@ Read [AGENTS.md](../AGENTS.md) first, then read the highest-numbered entries bel
 | 0017 | [Seasonal campaign carousel](0017-hero-carousel.md) | 2026-12-21 | Covers generated photography, typed campaigns, responsive loading, accessible playback and layout checks. |
 | 0018 | [Home navigation and campaign art direction](0018-editorial-header.md) | 2026-12-22 | Documents the overlay header, menu, inline search, four new campaigns, drag controls and responsive checks. |
 | 0019 | [Light-only storefront and owner studio](0019-light-only.md) | 2026-12-22 | Records the owner decision, shared palette, initial rendering, removed controls and documentation corrections. |
+| 0020 | [Storefront footer](0020-storefront-footer.md) | 2026-12-22 | Covers the shared signup, navigation, sharing links, payment badges and cropped serif signature with a one-time light sweep. |
